@@ -1,0 +1,327 @@
+#if !os(Windows)
+
+    import Kernel_Completion
+    import Executors
+    import Synchronizer_Blocking
+    import Memory
+    import Dictionary
+    import Hash_Indexed_Primitive
+    import Buffer
+    import Buffer_Linear_Primitive
+    import Buffer_Linear
+    import Storage
+    import Memory_Allocator
+
+    extension Completion {
+
+        public actor Actor {
+
+            nonisolated private let completion: Kernel.Thread.Executor.Completion
+
+            private var entries: Registry = Registry()
+
+            private var _nextID: UInt64 = 1
+
+            public init(
+                maxCompletionsPerPoll: Kernel.Completion.Event.Count = 256
+            ) throws(Kernel.Completion.Error) {
+                let kernel: Kernel.Completion = try Kernel.Completion.platform()
+                let handle = Handle()
+                self.completion = unsafe Kernel.Thread.Executor.Completion(
+                    kernel: consume kernel,
+                    maxCompletionsPerPoll: Int(clamping: maxCompletionsPerPoll),
+                    tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
+                )
+                handle.actor = self
+            }
+
+            public init(
+                kernel: consuming Kernel.Completion,
+                maxCompletionsPerPoll: Kernel.Completion.Event.Count = 256
+            ) {
+                let handle = Handle()
+                self.completion = unsafe Kernel.Thread.Executor.Completion(
+                    kernel: consume kernel,
+                    maxCompletionsPerPoll: Int(clamping: maxCompletionsPerPoll),
+                    tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
+                )
+                handle.actor = self
+            }
+
+            deinit {
+                completion.shutdown()
+            }
+        }
+    }
+
+    extension Completion.Actor {
+
+        // swift-format-ignore: UseShorthandTypeNames
+        private typealias Registry = Dictionary::Dictionary<
+            Kernel.Completion.Token, Completion.Entry
+        >
+    }
+
+    extension Kernel.Thread.Executor.Completion.Outcome {
+
+        init(
+            actorHandle: Completion.Actor.Handle,
+            wait: () throws(Kernel.Completion.Error) -> UnsafeBufferPointer<Kernel.Completion.Event>
+        ) {
+            guard let actor = actorHandle.actor else {
+                self = .halt
+                return
+            }
+
+            do throws(Kernel.Completion.Error) {
+                let events = unsafe try wait()
+                self = actor.assumeIsolated { isolatedSelf in
+                    unsafe isolatedSelf.dispatch(events)
+                    return .continue
+                }
+            } catch {
+
+                self = .continue
+            }
+        }
+    }
+
+    extension Completion.Actor {
+
+        nonisolated public var unownedExecutor: UnownedSerialExecutor {
+            unsafe completion.asUnownedSerialExecutor()
+        }
+    }
+
+    extension Completion.Actor {
+
+        public static func shared() throws(Kernel.Completion.Error) -> Completion.Actor {
+            try _shared.get()
+        }
+
+        private static let _shared: Result<Completion.Actor, Kernel.Completion.Error> = {
+            do throws(Kernel.Completion.Error) {
+                return .success(try Completion.Actor())
+            } catch {
+                return .failure(error)
+            }
+        }()
+    }
+
+    extension Completion.Actor {
+
+        private func generateID() -> Kernel.Completion.Token {
+            let raw = _nextID
+            _nextID &+= 1
+            return Kernel.Completion.Token(raw)
+        }
+    }
+
+    extension Completion.Actor {
+
+        fileprivate func dispatch(_ events: UnsafeBufferPointer<Kernel.Completion.Event>) {
+            for unsafe event in unsafe events {
+                if let entry = entries.removeValue(forKey: event.token) {
+                    if entry.flag.isSet && !event.result.isSuccess {
+                        entry.resolveAsCancelled()
+                    } else {
+                        entry.resolve(with: event)
+                    }
+                }
+            }
+        }
+
+        private func cleanup() {
+            var remainingIDs: [Kernel.Completion.Token] = []
+            entries.forEach { id, _ in
+                remainingIDs.append(id)
+            }
+            for id in remainingIDs {
+                if let entry = entries.removeValue(forKey: id) {
+                    entry.resolveAsCancelled()
+                }
+            }
+        }
+    }
+
+    extension Completion.Actor {
+
+        private func submit(
+            _ entry: consuming Completion.Entry
+        ) throws(Kernel.Completion.Error) {
+            let id = entry.id
+            let submission = Kernel.Completion.Submission(
+                opcode: entry.opcode,
+                token: id
+            )
+
+            var submitError: Kernel.Completion.Error? = nil
+
+            if let descriptor = entry.descriptor.take() {
+                do throws(Kernel.Completion.Error) {
+                    try completion.kernel.submit(submission, target: descriptor)
+                } catch let e {
+                    submitError = e
+                }
+                entry.descriptor = consume descriptor
+            } else {
+                do throws(Kernel.Completion.Error) {
+                    try completion.kernel.submit(submission)
+                } catch let e {
+                    submitError = e
+                }
+            }
+
+            if let err = submitError {
+                entry.resolveAsCancelled()
+                throw err
+            }
+
+            entries.insert(key: id, value: consume entry)
+        }
+    }
+
+    extension Completion.Actor {
+
+        public func submit<R>(
+            _ opcode: Kernel.Completion.Submission.Opcode,
+            descriptor: consuming Kernel.Descriptor? = nil,
+            mapEvent: (Kernel.Completion.Event) throws(Completion.Failure) -> R
+        ) async throws(Completion.Failure) -> R {
+            let id = generateID()
+            let flag = Completion.Cancellation()
+            let coord = CancelCoordinator()
+            var cancelSubmitError: Kernel.Completion.Error? = nil
+
+            let outcome: Result<Kernel.Completion.Event?, Kernel.Completion.Error> =
+                await withTaskCancellationHandler {
+
+                    let result: Result<Kernel.Completion.Event?, Kernel.Completion.Error>
+                    do throws(Kernel.Completion.Error) {
+                        let received = try await awaitEvent(
+                            id: id,
+                            opcode: opcode,
+                            descriptor: consume descriptor,
+                            flag: flag
+                        )
+                        result = .success(received)
+                    } catch {
+                        result = .failure(error)
+                    }
+                    descriptor = nil
+
+                    if let cancel = coord.settle() {
+                        cancelSubmitError = await cancel.value
+                    }
+
+                    return result
+                } onCancel: {
+
+                    coord.begin {
+                        flag.set()
+                        return Task { await self.submitAsyncCancel(targetID: id) }
+                    }
+                }
+
+            let event: Kernel.Completion.Event?
+            switch outcome {
+            case .success(let received):
+                event = received
+
+            case .failure(let error):
+                throw .kernel(error)
+            }
+
+            guard let event else {
+                if let error = cancelSubmitError {
+                    throw .kernel(error)
+                }
+                throw .cancelled
+            }
+            return try mapEvent(event)
+        }
+
+        private func awaitEvent(
+            id: Kernel.Completion.Token,
+            opcode: Kernel.Completion.Submission.Opcode,
+            descriptor: consuming Kernel.Descriptor?,
+            flag: Completion.Cancellation
+        ) async throws(Kernel.Completion.Error) -> Kernel.Completion.Event? {
+            var submitError: Kernel.Completion.Error? = nil
+            let event: Kernel.Completion.Event? = await withCheckedContinuation {
+                (c: CheckedContinuation<Kernel.Completion.Event?, Never>) in
+                let entry = Completion.Entry(
+                    id: id,
+                    opcode: opcode,
+                    descriptor: consume descriptor,
+                    flag: flag,
+                    continuation: c
+                )
+                descriptor = nil
+                do throws(Kernel.Completion.Error) {
+                    try self.submit(consume entry)
+                } catch {
+                    submitError = error
+                }
+            }
+            if let submitError {
+                throw submitError
+            }
+            return event
+        }
+
+        private func submitAsyncCancel(
+            targetID: Kernel.Completion.Token
+        ) async -> Kernel.Completion.Error? {
+            let cancelID = generateID()
+            let cancelFlag = Completion.Cancellation()
+
+            var submitError: Kernel.Completion.Error? = nil
+            let _: Kernel.Completion.Event? = await withCheckedContinuation {
+                (c: CheckedContinuation<Kernel.Completion.Event?, Never>) in
+                let cancelEntry = Completion.Entry(
+                    id: cancelID,
+                    opcode: .cancel(target: targetID),
+                    descriptor: nil,
+                    flag: cancelFlag,
+                    continuation: c
+                )
+                do throws(Kernel.Completion.Error) {
+                    try self.submit(consume cancelEntry)
+                } catch {
+                    submitError = error
+                }
+            }
+            return submitError
+        }
+    }
+
+    extension Completion.Actor {
+
+        /// Owns the cancel submission of one `submit(_:descriptor:mapEvent:)` call.
+        ///
+        /// `begin(_:)` starts the cancel at most once, and only while the call has not settled.
+        /// `settle()` ends that window and hands the call the task it must await, so the cancel
+        /// is always awaited by the call that started it.
+        fileprivate final class CancelCoordinator: @unsafe @unchecked Sendable {
+            private let sync: Synchronizer.Blocking<1> = .init()
+            private var _settled: Bool = false
+            private var _cancel: Task<Kernel.Completion.Error?, Never>?
+
+            fileprivate func begin(_ start: () -> Task<Kernel.Completion.Error?, Never>) {
+                sync.synchronize {
+                    guard !_settled, _cancel == nil else { return }
+                    _cancel = start()
+                }
+            }
+
+            fileprivate func settle() -> Task<Kernel.Completion.Error?, Never>? {
+                sync.synchronize {
+                    _settled = true
+                    return _cancel
+                }
+            }
+        }
+    }
+
+#endif

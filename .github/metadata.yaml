@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+# Triaged by AI-assisted bulk pass (2026-04-29).
+description: "A high-performance async I/O executor for Swift."
+topics:
+  - compositions
+  - io
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions

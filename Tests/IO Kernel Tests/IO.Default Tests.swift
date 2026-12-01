@@ -1,0 +1,59 @@
+import IO_Kernel_Test_Support
+@_spi(Syscall) import Kernel
+import Memory
+import Span
+import Testing
+
+@Suite(
+
+    .disabled(
+        if: Toolchain.hasTaggedMetadataSIGSEGV,
+        "catalog §A9: IO.default() falls through to a real strategy actor — Completion.Actor's Registry (site 4, Kernel.Completion.Token key) on Linux with io_uring, or Event.Actor's Kernel.Event.Driver registry (site 3, Kernel.Event.ID key) otherwise — both Dictionary<Tagged-key, …>; swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
+    )
+)
+private struct `Test` {
+    @Test
+    func `IO.default() returns an IO with a non-default executor`() async throws {
+        let io = IO.default()
+
+        _ = unsafe io.unownedExecutor
+    }
+
+    @Test
+    func `IO.default() round-trips bytes through a pipe`() async throws {
+        let io = IO.default()
+        let pipe = try Kernel.Pipe.pipe()
+
+        #if !os(Windows)
+            try? Kernel.File.Control.setNonBlocking(pipe.read)
+        #endif
+
+        let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF]
+        let writePtr = unsafe UnsafeMutableRawBufferPointer.allocate(
+            byteCount: payload.count,
+            alignment: 1
+        )
+        defer { unsafe writePtr.deallocate() }
+        for (i, byte) in payload.enumerated() { unsafe writePtr[i] = byte }
+
+        _ = unsafe try await io.write(
+            to: pipe.write,
+            from: UnsafeRawBufferPointer(writePtr)
+        )
+
+        let readPtr = unsafe UnsafeMutableRawBufferPointer.allocate(
+            byteCount: 1024,
+            alignment: 1
+        )
+        defer { unsafe readPtr.deallocate() }
+
+        let n = unsafe try await io.read(
+            from: pipe.read,
+            into: readPtr
+        )
+        #expect(n == payload.count)
+        var received: [UInt8] = []
+        (0..<n).forEach { i in received.append(unsafe readPtr[i]) }
+        #expect(received == payload)
+    }
+}
