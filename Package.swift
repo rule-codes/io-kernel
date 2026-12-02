@@ -34,14 +34,13 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/async-channel", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/kernel",
             branch: "main"
         ),
         .package(
             url: "https://github.com/rule-codes/async",
-            branch: "main"
+            branch: "main", traits: ["Deque"]
         ),
         .package(
             url: "https://github.com/rule-codes/executors",
@@ -116,7 +115,7 @@ let package = Package(
                 .product(name: "IO", package: "io"),
                 .product(name: "Executors", package: "executors"),
                 .product(name: "Async Lifecycle", package: "async"),
-                .product(name: "Async Channel", package: "async-channel"),
+                .product(name: "Async Channel", package: "async"),
                 .product(name: "Heap Primitive", package: "heap"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
@@ -256,7 +255,7 @@ let package = Package(
         .testTarget(
             name: "IO Kernel Events Tests",
             dependencies: [
-                .product(name: "Async Channel", package: "async-channel"),
+                .product(name: "Async Channel", package: "async"),
                 .target(name: "IO Kernel Events"),
                 .target(name: "IO Kernel Test Support"),
                 .product(name: "Span", package: "span"),
