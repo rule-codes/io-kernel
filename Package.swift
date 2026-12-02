@@ -48,11 +48,11 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/threads",
+            url: "https://github.com/rule-codes/thread",
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/synchronizers",
+            url: "https://github.com/rule-codes/synchronizer",
             branch: "main"
         ),
         .package(
@@ -175,7 +175,7 @@ let package = Package(
                     name: "Memory Allocator",
                     package: "memory-allocation"
                 ),
-                .product(name: "Synchronizer Blocking", package: "synchronizers"),
+                .product(name: "Synchronizer Blocking", package: "synchronizer"),
             ]
         ),
 
@@ -197,7 +197,7 @@ let package = Package(
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Test Support", package: "kernel"),
                 .product(name: "IO", package: "io"),
-                .product(name: "Thread Actor", package: "threads"),
+                .product(name: "Thread Actor", package: "thread"),
                 .product(name: "Executors", package: "executors"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
@@ -215,7 +215,7 @@ let package = Package(
                 .target(name: "IO Kernel Completions"),
                 .target(name: "IO Kernel Events"),
                 .target(name: "IO Kernel Test Support"),
-                .product(name: "Synchronizer Blocking", package: "synchronizers"),
+                .product(name: "Synchronizer Blocking", package: "synchronizer"),
                 .product(name: "Kernel Completion", package: "kernel"),
             ],
             path: "Tests/Completions Support"
