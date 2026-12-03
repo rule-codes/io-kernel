@@ -84,14 +84,7 @@ let package = Package(
             branch: "main",
             traits: ["Generational", "Memory"]
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
@@ -172,7 +165,7 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
             ]
         ),
