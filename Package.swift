@@ -59,10 +59,7 @@ let package = Package(
             url: "https://github.com/rule-codes/io",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/buffer",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear"]),
         .package(
             url: "https://github.com/rule-codes/heap",
             branch: "main"
@@ -73,10 +70,6 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/rule-codes/hash-table",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/buffer-linear",
             branch: "main"
         ),
         .package(
@@ -122,51 +115,17 @@ let package = Package(
         .target(
             name: "IO Kernel Completions",
             dependencies: [
-                .product(
-                    name: "Kernel",
-                    package: "kernel"
-                ),
-                .product(
-                    name: "Kernel Completion",
-                    package: "kernel"
-                ),
-                .product(
-                    name: "IO",
-                    package: "io"
-                ),
-                .product(
-                    name: "Executors",
-                    package: "executors"
-                ),
-                .product(
-                    name: "Memory",
-                    package: "memory"
-                ),
-                .product(
-                    name: "Dictionary",
-                    package: "dictionary"
-                ),
-                .product(
-                    name: "Hash Indexed Primitive",
-                    package: "hash-table"
-                ),
-                .product(
-                    name: "Buffer",
-                    package: "buffer"
-                ),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
-                .product(
-                    name: "Buffer Linear",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Kernel", package: "kernel"),
+                .product(name: "Kernel Completion", package: "kernel"),
+                .product(name: "IO", package: "io"),
+                .product(name: "Executors", package: "executors"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Dictionary", package: "dictionary"),
+                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
             ]
         ),
 
