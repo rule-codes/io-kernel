@@ -17,7 +17,7 @@
                 } catch .blocking(.wouldBlock) {
                     try await wait(for: registrationID, interest: .read)
                 } catch {
-                    throw .right(error.eventError)
+                    throw .right(Kernel.Event.Error(error))
                 }
             }
         }
@@ -33,7 +33,7 @@
                 } catch .blocking(.wouldBlock) {
                     try await wait(for: registrationID, interest: .write)
                 } catch {
-                    throw .right(error.eventError)
+                    throw .right(Kernel.Event.Error(error))
                 }
             }
         }

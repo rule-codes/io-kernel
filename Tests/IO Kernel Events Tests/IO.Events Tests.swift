@@ -35,7 +35,7 @@
             for (i, byte) in payload.enumerated() { unsafe writePtr[i] = byte }
             let writeBuffer = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(writePtr))
 
-            _ = unsafe try await io.write(to: pipe.write, from: writeBuffer)
+            _ = try await io.write(to: pipe.write, from: writeBuffer)
 
             let readPtr = UnsafeMutableRawBufferPointer.allocate(
                 byteCount: 1024,
@@ -44,7 +44,7 @@
             defer { unsafe readPtr.deallocate() }
             var readBuffer = unsafe Span<Byte>.Output(buffer: readPtr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-            let n = unsafe try await io.read(from: pipe.read, into: &readBuffer)
+            let n = try await io.read(from: pipe.read, into: &readBuffer)
 
             #expect(n == payload.count)
             var received: [UInt8] = []
@@ -85,7 +85,7 @@
             defer { unsafe writePtr.deallocate() }
             for (i, byte) in payload.enumerated() { unsafe writePtr[i] = byte }
             let writeBuffer = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(writePtr))
-            _ = unsafe try await io.write(to: pipe.write, from: writeBuffer)
+            _ = try await io.write(to: pipe.write, from: writeBuffer)
 
             try await io.ready(from: pipe.read, interest: .read)
 

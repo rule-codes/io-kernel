@@ -15,7 +15,7 @@
             return try await unsafe output.withUnsafeMutableBufferPointer {
                 buffer,
                 initializedCount async throws(Kernel.Completion.Failure) -> Int in
-                guard let base = unsafe buffer.baseAddress else {
+                guard let base = buffer.baseAddress else {
                     preconditionFailure("an output span with free capacity has a base address")
                 }
                 let descriptor: Kernel.Descriptor
@@ -48,7 +48,7 @@
             guard !bytes.isEmpty else { return 0 }
             return try await unsafe bytes.withUnsafeBufferPointer {
                 buffer async throws(Kernel.Completion.Failure) -> Int in
-                guard let base = unsafe buffer.baseAddress else {
+                guard let base = buffer.baseAddress else {
                     preconditionFailure("a span with elements has a base address")
                 }
                 let descriptor: Kernel.Descriptor

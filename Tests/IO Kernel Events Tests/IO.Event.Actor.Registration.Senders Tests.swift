@@ -18,10 +18,10 @@
         func `remove closes only the exact sender and preserves ordered survivors`() async throws(Async
             .Channel<Kernel.Event>.Error)
         {
-            var firstChannel = Async.Channel<Kernel.Event>.Unbounded()
+            let firstChannel = Async.Channel<Kernel.Event>.Unbounded()
             let firstSender = firstChannel.sender
             let firstEnds = (consume firstChannel).take().ends()
-            var secondChannel = Async.Channel<Kernel.Event>.Unbounded()
+            let secondChannel = Async.Channel<Kernel.Event>.Unbounded()
             let secondSender = secondChannel.sender
             let secondEnds = (consume secondChannel).take().ends()
             var senders = Kernel.Event.Actor.Registration.Senders()

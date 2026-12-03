@@ -16,10 +16,10 @@
             // SAFETY: every read and write of `actors` happens inside `lock.withLock`.
             nonisolated(unsafe) static var actors: [Kernel.Event.Actor] = []
             // SAFETY: allocated once and never mutated after init; the mutex synchronizes itself.
-            nonisolated(unsafe) static let lock = Kernel.Thread.Mutex()
+            static let lock = Kernel.Thread.Mutex()
 
             static func retain(_ actor: Kernel.Event.Actor) {
-                unsafe lock.withLock { unsafe actors.append(actor) }
+                lock.withLock { unsafe actors.append(actor) }
             }
         }
 

@@ -29,7 +29,7 @@ private struct `Test` {
         #endif
 
         let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF]
-        let writePtr = unsafe UnsafeMutableRawBufferPointer.allocate(
+        let writePtr = UnsafeMutableRawBufferPointer.allocate(
             byteCount: payload.count,
             alignment: 1
         )
@@ -41,7 +41,7 @@ private struct `Test` {
             from: UnsafeRawBufferPointer(writePtr)
         )
 
-        let readPtr = unsafe UnsafeMutableRawBufferPointer.allocate(
+        let readPtr = UnsafeMutableRawBufferPointer.allocate(
             byteCount: 1024,
             alignment: 1
         )

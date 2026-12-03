@@ -40,7 +40,8 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/rule-codes/async",
-            branch: "main", traits: ["Deque"]
+            branch: "main",
+            traits: ["Deque"]
         ),
         .package(
             url: "https://github.com/rule-codes/executors",
@@ -104,7 +105,6 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/span", branch: "main", traits: ["Byte"]),
-        .package(url: "https://github.com/rule-codes/finite", branch: "main", traits: ["Tagged"]),
     ],
     targets: [
 
@@ -174,7 +174,6 @@ let package = Package(
                     name: "Memory Allocator",
                     package: "memory-allocation"
                 ),
-                .product(name: "Synchronizer Blocking", package: "synchronizer"),
             ]
         ),
 
@@ -268,17 +267,15 @@ let package = Package(
 )
 
 for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
-    let ecosystem: [SwiftSetting] = [
-        .strictMemorySafety(),
-        .enableUpcomingFeature("ExistentialAny"),
-        .enableUpcomingFeature("InternalImportsByDefault"),
-        .enableUpcomingFeature("MemberImportVisibility"),
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-        .enableExperimentalFeature("Lifetimes"),
-        .enableUpcomingFeature("InferIsolatedConformances"),
-    ]
-
-    let package: [SwiftSetting] = []
-
-    target.swiftSettings = (target.swiftSettings ?? []) + ecosystem + package
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }

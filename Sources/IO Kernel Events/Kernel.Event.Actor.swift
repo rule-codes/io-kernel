@@ -31,7 +31,7 @@
                     maxEventsPerPoll: Int(clamping: maxEventsPerPoll),
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
-                handle.actor = self
+                handle.bind(self)
             }
 
             public init(
@@ -44,7 +44,7 @@
                     maxEventsPerPoll: Int(clamping: maxEventsPerPoll),
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
-                handle.actor = self
+                handle.bind(self)
             }
 
             deinit {
@@ -62,7 +62,11 @@
             actorHandle: Kernel.Event.Actor.Handle,
             wait: () throws(Kernel.Event.Driver.Error) -> UnsafeBufferPointer<Kernel.Event>
         ) {
-            guard let actor = actorHandle.actor else {
+            guard let bound = actorHandle.actor else {
+                self = .continue
+                return
+            }
+            guard let actor = bound else {
                 self = .halt
                 return
             }
@@ -81,7 +85,7 @@
                 // REASON: `tick` runs on the polling thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
                     guard isolatedSelf.state == .running else { return .halt }
-                    switch Kernel.Event.Actor.RetryDecision(for: error) {
+                    switch Kernel.Event.Actor.Recovery(for: error) {
                     case .retry:
                         return .continue
 

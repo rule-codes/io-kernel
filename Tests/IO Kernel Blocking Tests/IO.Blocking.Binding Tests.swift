@@ -28,15 +28,15 @@ extension Basic.BindingTest.`Mandatory Binding` {
         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
         unsafe ptr[0] = 1
-        _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
-        _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+        _ = try await io.write(to: pipe.write, from: writeBuf)
+        _ = try await io.read(from: pipe.read, into: &readBuf)
 
         try await Task.sleep(for: .milliseconds(10))
 
         unsafe ptr[0] = 2
-        _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
+        _ = try await io.write(to: pipe.write, from: writeBuf)
         readBuf.removeAll()
-        let n = unsafe try await io.read(from: pipe.read, into: &readBuf)
+        let n = try await io.read(from: pipe.read, into: &readBuf)
         #expect(n == 1)
         #expect(unsafe ptr[0] == 2)
     }
@@ -59,9 +59,9 @@ extension Basic.BindingTest.`Mandatory Binding` {
                     let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
                     var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-                    _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
+                    _ = try await io.write(to: pipe.write, from: writeBuf)
                     try await Task.sleep(for: .milliseconds(1))
-                    _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+                    _ = try await io.read(from: pipe.read, into: &readBuf)
                 }
             }
             try await group.waitForAll()
@@ -134,8 +134,8 @@ extension Basic.BindingTest.`Shared Executor` {
         let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-        _ = unsafe try await ioA.write(to: pipe.write, from: writeBuf)
-        _ = unsafe try await ioB.read(from: pipe.read, into: &readBuf)
+        _ = try await ioA.write(to: pipe.write, from: writeBuf)
+        _ = try await ioB.read(from: pipe.read, into: &readBuf)
         #expect(unsafe ptr[0] == 11)
 
         let ids = recorder.snapshot()
@@ -166,11 +166,11 @@ extension Basic.BindingTest.`Shared Executor` {
         let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-        _ = unsafe try await ioA.write(to: pipeA.write, from: writeBuf)
-        _ = unsafe try await ioB.write(to: pipeB.write, from: writeBuf)
-        _ = unsafe try await ioA.read(from: pipeA.read, into: &readBuf)
+        _ = try await ioA.write(to: pipeA.write, from: writeBuf)
+        _ = try await ioB.write(to: pipeB.write, from: writeBuf)
+        _ = try await ioA.read(from: pipeA.read, into: &readBuf)
         readBuf.removeAll()
-        _ = unsafe try await ioB.read(from: pipeB.read, into: &readBuf)
+        _ = try await ioB.read(from: pipeB.read, into: &readBuf)
 
         let ids = recorder.snapshot()
         #expect(ids.count == 4)
@@ -209,8 +209,8 @@ extension SharedExecutorApp {
         let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-        _ = unsafe try await io.write(to: writeFd, from: writeBuf)
-        _ = unsafe try await io.read(from: readFd, into: &readBuf)
+        _ = try await io.write(to: writeFd, from: writeBuf)
+        _ = try await io.read(from: readFd, into: &readBuf)
         return unsafe ptr[0]
     }
 }
@@ -241,8 +241,8 @@ extension Basic.BindingTest.`Zero Hop` {
         unsafe ptr[0] = 1
         let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
-        _ = unsafe try await probe.write(to: pipe2.write, from: writeBuf)
-        _ = unsafe try await probe.read(from: pipe2.read, into: &readBuf)
+        _ = try await probe.write(to: pipe2.write, from: writeBuf)
+        _ = try await probe.read(from: pipe2.read, into: &readBuf)
 
         let ids = recorder.snapshot()
         #expect(ids.count == 2)
@@ -266,8 +266,8 @@ extension Basic.BindingTest.`Head Of Line` {
         unsafe oneByte[0] = 99
         let oneByteBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(oneByte))
         do throws(Kernel.IO.Write.Error) {
-            _ = unsafe try Kernel.IO.Write.write(pipeA.write, from: oneByteBuf)
-            _ = unsafe try Kernel.IO.Write.write(pipeB.write, from: oneByteBuf)
+            _ = try Kernel.IO.Write.write(pipeA.write, from: oneByteBuf)
+            _ = try Kernel.IO.Write.write(pipeB.write, from: oneByteBuf)
         } catch {
             Issue.record("pre-fill write failed: \(error)")
             return

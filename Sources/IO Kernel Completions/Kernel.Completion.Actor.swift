@@ -2,7 +2,7 @@
 
     import Kernel_Completion
     import Executors
-    import Synchronizer_Blocking
+    import Synchronization
     import Memory
     import Dictionary
     import Hash_Indexed_Primitive
@@ -32,7 +32,7 @@
                     maxCompletionsPerPoll: Int(clamping: maxCompletionsPerPoll),
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
-                handle.actor = self
+                handle.bind(self)
             }
 
             public init(
@@ -45,7 +45,7 @@
                     maxCompletionsPerPoll: Int(clamping: maxCompletionsPerPoll),
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
-                handle.actor = self
+                handle.bind(self)
             }
 
             deinit {
@@ -68,7 +68,11 @@
             actorHandle: Kernel.Completion.Actor.Handle,
             wait: () throws(Kernel.Completion.Error) -> UnsafeBufferPointer<Kernel.Completion.Event>
         ) {
-            guard let actor = actorHandle.actor else {
+            guard let bound = actorHandle.actor else {
+                self = .continue
+                return
+            }
+            guard let actor = bound else {
                 self = .halt
                 return
             }
@@ -305,23 +309,24 @@
         /// `begin(_:)` starts the cancel at most once, and only while the call has not settled.
         /// `settle()` ends that window and hands the call the task it must await, so the cancel
         /// is always awaited by the call that started it.
-        fileprivate final class CancelCoordinator: @unsafe @unchecked Sendable {
-            private let sync: Synchronizer.Blocking<1> = .init()
-            private var _settled: Bool = false
-            private var _cancel: Task<Kernel.Completion.Error?, Never>?
+        fileprivate final class CancelCoordinator: Sendable {
+            private let state = Mutex<(settled: Bool, cancel: Task<Kernel.Completion.Error?, Never>?)>((false, nil))
+        }
+    }
 
-            fileprivate func begin(_ start: () -> Task<Kernel.Completion.Error?, Never>) {
-                sync.synchronize {
-                    guard !_settled, _cancel == nil else { return }
-                    _cancel = start()
-                }
+    extension Kernel.Completion.Actor.CancelCoordinator {
+
+        fileprivate func begin(_ start: () -> Task<Kernel.Completion.Error?, Never>) {
+            state.withLock { state in
+                guard !state.settled, state.cancel == nil else { return }
+                state.cancel = start()
             }
+        }
 
-            fileprivate func settle() -> Task<Kernel.Completion.Error?, Never>? {
-                sync.synchronize {
-                    _settled = true
-                    return _cancel
-                }
+        fileprivate func settle() -> Task<Kernel.Completion.Error?, Never>? {
+            state.withLock { state in
+                state.settled = true
+                return state.cancel
             }
         }
     }

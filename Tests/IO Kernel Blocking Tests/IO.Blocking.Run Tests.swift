@@ -26,10 +26,10 @@ extension `IO.Blocking.Run Tests` {
             defer { unsafe readPtr.deallocate() }
             var readBuffer = unsafe Span<Byte>.Output(buffer: readPtr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-            let written = unsafe try await io.write(to: pipe.write, from: writeBuffer)
+            let written = try await io.write(to: pipe.write, from: writeBuffer)
             #expect(written == 5)
 
-            let bytesRead = unsafe try await io.read(from: pipe.read, into: &readBuffer)
+            let bytesRead = try await io.read(from: pipe.read, into: &readBuffer)
             #expect(bytesRead == 5)
 
             let result = unsafe Array(UnsafeRawBufferPointer(readPtr).prefix(5))
@@ -54,8 +54,8 @@ extension `IO.Blocking.Run Tests` {
                         let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
                         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-                        _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
-                        _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+                        _ = try await io.write(to: pipe.write, from: writeBuf)
+                        _ = try await io.read(from: pipe.read, into: &readBuf)
                     }
                 }
                 try await group.waitForAll()
@@ -81,15 +81,15 @@ extension `IO.Blocking.Run Tests` {
                         let writeBuf = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(ptr))
                         var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
-                        _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
-                        _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+                        _ = try await io.write(to: pipe.write, from: writeBuf)
+                        _ = try await io.read(from: pipe.read, into: &readBuf)
 
                         await Task.yield()
 
                         unsafe ptr[0] = 2
-                        _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
+                        _ = try await io.write(to: pipe.write, from: writeBuf)
                         readBuf.removeAll()
-                        _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+                        _ = try await io.read(from: pipe.read, into: &readBuf)
                     }
                 }
                 try await group.waitForAll()
@@ -121,13 +121,13 @@ extension `IO.Blocking.Run Tests` {
             var readBuf = unsafe Span<Byte>.Output(buffer: ptr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
             unsafe ptr[0] = 1
-            _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
-            _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+            _ = try await io.write(to: pipe.write, from: writeBuf)
+            _ = try await io.read(from: pipe.read, into: &readBuf)
 
             unsafe ptr[0] = 2
-            _ = unsafe try await io.write(to: pipe.write, from: writeBuf)
+            _ = try await io.write(to: pipe.write, from: writeBuf)
             readBuf.removeAll()
-            _ = unsafe try await io.read(from: pipe.read, into: &readBuf)
+            _ = try await io.read(from: pipe.read, into: &readBuf)
         }
     }
 }

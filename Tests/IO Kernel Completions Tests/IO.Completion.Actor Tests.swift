@@ -164,7 +164,7 @@
                         defer { unsafe readBuf.deallocate() }
                         var buffer = unsafe Span<Byte>.Output(buffer: readBuf.assumingMemoryBound(to: Byte.self), initializedCount: 0)
                         do {
-                            _ = unsafe try await actor.read(from: pipe.read, into: &buffer)
+                            _ = try await actor.read(from: pipe.read, into: &buffer)
                             Issue.record("expected Basic.Error")
                         } catch {
 

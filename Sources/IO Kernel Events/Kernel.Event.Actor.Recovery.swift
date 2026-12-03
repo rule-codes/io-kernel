@@ -3,14 +3,14 @@
 
     extension Kernel.Event.Actor {
 
-        enum RetryDecision: Equatable, Sendable {
+        enum Recovery: Equatable, Sendable {
             case retry
             case yieldAndRetry
             case halt
         }
     }
 
-    extension Kernel.Event.Actor.RetryDecision {
+    extension Kernel.Event.Actor.Recovery {
 
         init(for error: Kernel.Event.Driver.Error) {
             switch error {

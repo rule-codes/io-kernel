@@ -76,4 +76,17 @@
         }
     }
 
+    extension Kernel.Event.Error {
+
+        @usableFromInline
+        package init(_ error: Kernel.IO.Read.Error) {
+            self = error.code == .EPIPE ? .readClosed : .platform(error.code)
+        }
+
+        @usableFromInline
+        package init(_ error: Kernel.IO.Write.Error) {
+            self = error.code == .EPIPE ? .writeClosed : .platform(error.code)
+        }
+    }
+
 #endif
