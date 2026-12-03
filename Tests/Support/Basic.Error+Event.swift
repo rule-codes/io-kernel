@@ -2,36 +2,36 @@
 
     public import IO_Kernel_Events
 
-    extension Kernel.Event.Failure {
+    extension Basic.Error {
 
         @usableFromInline
-        package var basicError: Basic.Error {
-            switch self {
+        package init(_ failure: Kernel.Event.Failure) {
+            switch failure {
             case .left(.cancelled):
-                return .cancelled
+                self = .cancelled
 
             case .left(.shutdown):
-                return .shutdown
+                self = .shutdown
 
             case .left(.timeout):
-                return .timeout
+                self = .timeout
 
             case .right(let eventError):
                 switch eventError {
                 case .platform(let code):
-                    return .platform(code)
+                    self = .platform(code)
 
                 case .invalidDescriptor:
-                    return .platform(.EBADF)
+                    self = .platform(.EBADF)
 
                 case .alreadyRegistered, .notRegistered, .deregistered:
-                    return .platform(.EINVAL)
+                    self = .platform(.EINVAL)
 
                 case .readClosed, .writeClosed:
-                    return .brokenPipe
+                    self = .brokenPipe
 
                 case .notConnected:
-                    return .platform(.EINVAL)
+                    self = .platform(.EINVAL)
                 }
             }
         }

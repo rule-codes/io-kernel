@@ -7,15 +7,22 @@
 
     extension IO where Capabilities == Basic.Capabilities {
 
-        public static func completionsTest() throws -> IO<Basic.Capabilities> {
+        /// Completions where the kernel has io_uring, readiness events elsewhere.
+        public static func preferred() throws(Basic.Error) -> IO<Basic.Capabilities> {
             #if os(Linux)
                 if Kernel::Kernel.IO.Uring.isSupported {
-                    return try Self.completions()
+                    do throws(Kernel::Kernel.Completion.Error) {
+                        return try Self.completions()
+                    } catch {
+                        throw Basic.Error(Kernel.Completion.Failure.kernel(error))
+                    }
                 }
-                return try Self.events()
-            #else
-                return try Self.events()
             #endif
+            do throws(Kernel.Event.Failure) {
+                return try Self.events()
+            } catch {
+                throw Basic.Error(error)
+            }
         }
     }
 
@@ -27,9 +34,9 @@
 
             private var _submissions: [Kernel::Kernel.Completion.Submission] = []
             private var _completions: [Kernel::Kernel.Completion.Event] = []
-            private var _flushCount: Int = 0
+            private var _flushes: Int = 0
             private var _isClosed: Bool = false
-            private var _onSubmit: (@Sendable (Kernel::Kernel.Completion.Submission) -> Kernel::Kernel.Completion.Event?)? = nil
+            private var _reply: (@Sendable (Kernel::Kernel.Completion.Submission) -> Kernel::Kernel.Completion.Event?)? = nil
             private var _response: (@Sendable (Kernel::Kernel.Completion.Submission) -> [Kernel::Kernel.Completion.Event])? = nil
             private var _started: Bool = true
             private var _submitFailure: Kernel::Kernel.Completion.Error? = nil
@@ -40,7 +47,7 @@
 
     extension Kernel::Kernel.Completion.Fake {
 
-        public func holdUntilStarted() {
+        public func hold() {
             sync.synchronize { _started = false }
         }
 
@@ -49,10 +56,10 @@
             sync.broadcast()
         }
 
-        public var onSubmit: (@Sendable (Kernel::Kernel.Completion.Submission) -> Kernel::Kernel.Completion.Event?)?
+        public var reply: (@Sendable (Kernel::Kernel.Completion.Submission) -> Kernel::Kernel.Completion.Event?)?
         {
-            get { sync.synchronize { _onSubmit } }
-            set { sync.synchronize { _onSubmit = newValue } }
+            get { sync.synchronize { _reply } }
+            set { sync.synchronize { _reply = newValue } }
         }
 
         public var response: (@Sendable (Kernel::Kernel.Completion.Submission) -> [Kernel::Kernel.Completion.Event])?
@@ -70,8 +77,8 @@
             sync.synchronize { _submissions }
         }
 
-        public var flushCount: Int {
-            sync.synchronize { _flushCount }
+        public var flushes: Int {
+            sync.synchronize { _flushes }
         }
 
         public var isClosed: Bool {
@@ -93,7 +100,7 @@
             return true
         }
 
-        public func waitUntilClosed(
+        public func closed(
             timeout: Duration = .seconds(5)
         ) -> Bool {
             let deadline = ContinuousClock.now.advanced(by: timeout)
@@ -118,7 +125,7 @@
                 _submissions.append(submission)
                 if let respond = _response {
                     _completions.append(contentsOf: respond(submission))
-                } else if let respond = _onSubmit, let event = respond(submission) {
+                } else if let respond = _reply, let event = respond(submission) {
                     _completions.append(event)
                 }
                 return nil
@@ -149,7 +156,7 @@
         }
 
         func recordFlush() -> Kernel::Kernel.Completion.Submission.Count {
-            sync.synchronize { _flushCount += 1 }
+            sync.synchronize { _flushes += 1 }
             return .zero
         }
 
@@ -196,7 +203,7 @@
             maxCompletionsPerPoll: Kernel::Kernel.Completion.Event.Count = 256
         ) -> (Kernel.Completion.Actor, Kernel::Kernel.Completion.Fake) {
             let backend = Kernel::Kernel.Completion.Fake()
-            backend.holdUntilStarted()
+            backend.hold()
             let actor = Kernel.Completion.Actor(
                 kernel: Kernel::Kernel.Completion.fake(backend),
                 maxCompletionsPerPoll: maxCompletionsPerPoll

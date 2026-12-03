@@ -5,22 +5,22 @@ extension Kernel.Thread.Actor {
     public func read(
         from descriptor: borrowing Kernel.Descriptor,
         into output: inout Span<Byte>.Output
-    ) throws(Basic.Error) -> Int {
+    ) throws(Basic.Error) -> Cardinal {
         do throws(Kernel.IO.Read.Error) {
-            return try Kernel.IO.Read.read(descriptor, into: &output)
+            return Cardinal(UInt(try Kernel.IO.Read.read(descriptor, into: &output)))
         } catch {
-            throw error.basicError
+            throw Basic.Error(error)
         }
     }
 
     public func write(
         to descriptor: borrowing Kernel.Descriptor,
         from bytes: Span<Byte>
-    ) throws(Basic.Error) -> Int {
+    ) throws(Basic.Error) -> Cardinal {
         do throws(Kernel.IO.Write.Error) {
-            return try Kernel.IO.Write.write(descriptor, from: bytes)
+            return Cardinal(UInt(try Kernel.IO.Write.write(descriptor, from: bytes)))
         } catch {
-            throw error.basicError
+            throw Basic.Error(error)
         }
     }
 

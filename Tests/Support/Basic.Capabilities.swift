@@ -8,13 +8,13 @@ extension Basic {
             @Sendable (
                 borrowing Kernel.Descriptor,
                 inout Span<Byte>.Output
-            ) async throws(Basic.Error) -> Int
+            ) async throws(Basic.Error) -> Cardinal
 
         public let write:
             @Sendable (
                 borrowing Kernel.Descriptor,
                 Span<Byte>
-            ) async throws(Basic.Error) -> Int
+            ) async throws(Basic.Error) -> Cardinal
 
         public let close: @Sendable (consuming Kernel.Descriptor) async -> Void
 
@@ -29,12 +29,12 @@ extension Basic {
                 @Sendable @escaping (
                     borrowing Kernel.Descriptor,
                     inout Span<Byte>.Output
-                ) async throws(Basic.Error) -> Int,
+                ) async throws(Basic.Error) -> Cardinal,
             write:
                 @Sendable @escaping (
                     borrowing Kernel.Descriptor,
                     Span<Byte>
-                ) async throws(Basic.Error) -> Int,
+                ) async throws(Basic.Error) -> Cardinal,
             close: @Sendable @escaping (consuming Kernel.Descriptor) async -> Void,
             ready:
                 @Sendable @escaping (

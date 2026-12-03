@@ -20,7 +20,7 @@ extension `Basic.Error Tests`.`Test`.Unit {
             let write: Kernel.IO.Write.Error = .platform(.init(code: .EPIPE))
         #endif
 
-        #expect(read.basicError == .brokenPipe)
-        #expect(write.basicError == .brokenPipe)
+        #expect(Basic.Error(read) == .brokenPipe)
+        #expect(Basic.Error(write) == .brokenPipe)
     }
 }

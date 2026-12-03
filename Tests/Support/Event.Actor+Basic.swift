@@ -9,11 +9,11 @@
         public func read(
             from fd: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
-        ) async throws(Kernel.Event.Failure) -> Int {
+        ) async throws(Kernel.Event.Failure) -> Cardinal {
             let registrationID: Kernel.Event.ID = try register(fd)
             while true {
                 do throws(Kernel.IO.Read.Error) {
-                    return try Kernel.IO.Read.read(fd, into: &output)
+                    return Cardinal(UInt(try Kernel.IO.Read.read(fd, into: &output)))
                 } catch .blocking(.wouldBlock) {
                     try await wait(for: registrationID, interest: .read)
                 } catch {
@@ -25,11 +25,11 @@
         public func write(
             to fd: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
-        ) async throws(Kernel.Event.Failure) -> Int {
+        ) async throws(Kernel.Event.Failure) -> Cardinal {
             let registrationID: Kernel.Event.ID = try register(fd)
             while true {
                 do throws(Kernel.IO.Write.Error) {
-                    return try Kernel.IO.Write.write(fd, from: bytes)
+                    return Cardinal(UInt(try Kernel.IO.Write.write(fd, from: bytes)))
                 } catch .blocking(.wouldBlock) {
                     try await wait(for: registrationID, interest: .write)
                 } catch {

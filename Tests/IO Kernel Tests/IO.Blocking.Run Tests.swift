@@ -84,6 +84,8 @@ extension `IO.Blocking.Run Tests` {
                         _ = try await io.write(to: pipe.write, from: writeBuf)
                         _ = try await io.read(from: pipe.read, into: &readBuf)
 
+                        // swift-linter:disable:next task sleep
+                        // REASON: the test needs a suspension between two calls, and waits for no work.
                         await Task.yield()
 
                         unsafe ptr[0] = 2

@@ -16,21 +16,18 @@
         }
     }
 
-    extension Kernel.Descriptor.Duplicate.Error {
+    extension Kernel.Completion.Failure {
 
-        public var completionFailure: Kernel.Completion.Failure {
-            switch self {
-            case .handle: .invalidDescriptor
-            case .tooManyOpen: .tooManyOpen
-            case .platform(let e): .platform(e.code)
+        public init(_ error: Kernel.Descriptor.Duplicate.Error) {
+            switch error {
+            case .handle: self = .invalidDescriptor
+            case .tooManyOpen: self = .tooManyOpen
+            case .platform(let e): self = .platform(e.code)
             }
         }
-    }
 
-    extension Error::Error {
-
-        public var completionFailure: Kernel.Completion.Failure {
-            .platform(self.code)
+        public init(_ error: Error::Error) {
+            self = .platform(error.code)
         }
     }
 

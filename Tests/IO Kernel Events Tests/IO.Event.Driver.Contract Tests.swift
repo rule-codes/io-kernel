@@ -179,7 +179,7 @@
                 controller.pushEvent(Kernel.Event(id: id, interest: .read, flags: []))
                 try source.deregister(id: id)
 
-                var buffer = Swift.Array<Kernel.Event>(repeating: .empty, count: 10)
+                var buffer: [Kernel.Event] = .init(repeating: .empty, count: 10)
                 let count = try source.poll(deadline: nil, into: &buffer)
                 #expect(count == 0)
             }
@@ -196,7 +196,7 @@
 
                 controller.pushEvent(Kernel.Event(id: id, interest: .read, flags: []))
 
-                var buffer = Swift.Array<Kernel.Event>(repeating: .empty, count: 10)
+                var buffer: [Kernel.Event] = .init(repeating: .empty, count: 10)
                 let count = try source.poll(deadline: nil, into: &buffer)
                 #expect(count == 1)
                 #expect(buffer[0].id == id)
@@ -222,7 +222,7 @@
                     Kernel.Event(id: id2, interest: .write, flags: []),
                 ])
 
-                var buffer = Swift.Array<Kernel.Event>(repeating: .empty, count: 10)
+                var buffer: [Kernel.Event] = .init(repeating: .empty, count: 10)
                 let count = try source.poll(deadline: nil, into: &buffer)
                 #expect(count == 2)
                 #expect(buffer[0].id == id1)
@@ -237,7 +237,7 @@
 
                 wakeup.wake()
 
-                var buffer = Swift.Array<Kernel.Event>(repeating: .empty, count: 10)
+                var buffer: [Kernel.Event] = .init(repeating: .empty, count: 10)
                 let count = try source.poll(deadline: nil, into: &buffer)
                 #expect(count == 0)
             }

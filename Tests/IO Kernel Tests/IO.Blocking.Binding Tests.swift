@@ -93,12 +93,12 @@ private func makeProbedIO(
 ) -> IO<Basic.Capabilities> {
     let actor = Kernel.Thread.Actor(executor: executor)
     let capabilities = Basic.Capabilities(
-        read: { fd, buf throws(Basic.Error) -> Int in
+        read: { fd, buf throws(Basic.Error) -> Cardinal in
             let id = await actor.id
             recorder.record(id)
             return try await actor.read(from: fd, into: &buf)
         },
-        write: { fd, buf throws(Basic.Error) -> Int in
+        write: { fd, buf throws(Basic.Error) -> Cardinal in
             let id = await actor.id
             recorder.record(id)
             return try await actor.write(to: fd, from: buf)
@@ -183,7 +183,7 @@ extension Basic.BindingTest.`Shared Executor` {
     }
 }
 
-fileprivate actor SharedExecutorApp {
+private actor SharedExecutorApp {
     let executor: Kernel.Thread.Executor
     let io: IO<Basic.Capabilities>
 
@@ -283,12 +283,12 @@ extension Basic.BindingTest.`Head Of Line` {
         nonisolated(unsafe) let bufB = UnsafeMutableRawBufferPointer.allocate(byteCount: 1, alignment: 1)
         defer { unsafe bufB.deallocate() }
 
-        async let a: Int = {
+        async let a: Cardinal = {
             let n = unsafe try await io.read(from: pipeA.read, into: bufA)
             order.append(1)
             return n
         }()
-        async let b: Int = {
+        async let b: Cardinal = {
             let n = unsafe try await io.read(from: pipeB.read, into: bufB)
             order.append(2)
             return n

@@ -6,7 +6,7 @@
     import Memory
     import Span
 
-    enum ProactorWitnessTests {
+    enum `Witness Tests` {
         @Suite(
             .disabled(
                 if: Toolchain.hasTaggedMetadataSIGSEGV,
@@ -16,9 +16,9 @@
         struct Witness {
             @Suite struct `Integration` {
                 @Test func `pipe read/write round-trip`() async throws {
-                    let io = try IO.completionsTest()
+                    let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
-                    try? Kernel.File.Control.setNonBlocking(pipe.read)
+                    try Kernel.File.Control.setNonBlocking(pipe.read)
 
                     let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF, 0xCA, 0xFE, 0xBA, 0xBE]
 
@@ -31,7 +31,7 @@
                     let writeBuffer = unsafe Span<Byte>(_unsafeBytes: UnsafeRawBufferPointer(writePtr))
 
                     let written = try await io.write(to: pipe.write, from: writeBuffer)
-                    #expect(written == payload.count)
+                    #expect(written == Cardinal(UInt(payload.count)))
 
                     let readPtr = UnsafeMutableRawBufferPointer.allocate(
                         byteCount: 1024,
@@ -41,17 +41,16 @@
                     var readBuffer = unsafe Span<Byte>.Output(buffer: readPtr.assumingMemoryBound(to: Byte.self), initializedCount: 0)
 
                     let n = try await io.read(from: pipe.read, into: &readBuffer)
-                    #expect(n == payload.count)
+                    #expect(n == Cardinal(UInt(payload.count)))
 
-                    var received: [UInt8] = []
-                    (0..<n).forEach { i in received.append(unsafe readPtr[i]) }
+                    let received = (0..<Int(clamping: n)).map { i in unsafe readPtr[i] }
                     #expect(received == payload)
                 }
 
                 @Test func `ready fires on pre-filled pipe`() async throws {
-                    let io = try IO.completionsTest()
+                    let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
-                    try? Kernel.File.Control.setNonBlocking(pipe.read)
+                    try Kernel.File.Control.setNonBlocking(pipe.read)
 
                     let oneByte = UnsafeMutableRawBufferPointer.allocate(
                         byteCount: 1,
@@ -76,9 +75,9 @@
                 }
 
                 @Test func `ready is single-shot across calls`() async throws {
-                    let io = try IO.completionsTest()
+                    let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
-                    try? Kernel.File.Control.setNonBlocking(pipe.read)
+                    try Kernel.File.Control.setNonBlocking(pipe.read)
 
                     let oneByte = UnsafeMutableRawBufferPointer.allocate(
                         byteCount: 1,
@@ -111,14 +110,14 @@
                 }
 
                 @Test func `close completes without error`() async throws {
-                    let io = try IO.completionsTest()
+                    let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
                     let duped = try Kernel.Descriptor.Duplicate.duplicate(pipe.write)
                     await io.close(consume duped)
                 }
             }
 
-            @Suite struct `Cancel Handshake` {
+            @Suite struct `Edge Case` {
                 @Test(.timeLimit(.minutes(1)))
                 func `read returns only after original and cancel CQEs`() async throws {
                     let (actor, backend) = Kernel.Completion.Actor.fake()

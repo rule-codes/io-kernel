@@ -2,26 +2,25 @@
 
     public import IO_Kernel_Completions
 
-    extension Kernel.Completion.Failure {
+    extension Basic.Error {
 
         @usableFromInline
-        package var basicError: Basic.Error {
-            switch self {
+        package init(_ failure: Kernel.Completion.Failure) {
+            switch failure {
             case .cancelled:
-                return .cancelled
+                self = .cancelled
 
             case .invalidDescriptor:
-                return .platform(.EBADF)
+                self = .platform(.EBADF)
 
             case .tooManyOpen:
-                return .platform(.EMFILE)
+                self = .platform(.EMFILE)
 
             case .platform(let code):
-                if code == Error::Error.Code.EPIPE { return .brokenPipe }
-                return .platform(code)
+                self = code == Error::Error.Code.EPIPE ? .brokenPipe : .platform(code)
 
             case .kernel:
-                return .platform(.EIO)
+                self = .platform(.EIO)
             }
         }
     }

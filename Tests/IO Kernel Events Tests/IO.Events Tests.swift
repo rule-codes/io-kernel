@@ -46,9 +46,8 @@
 
             let n = try await io.read(from: pipe.read, into: &readBuffer)
 
-            #expect(n == payload.count)
-            var received: [UInt8] = []
-            (0..<n).forEach { i in received.append(unsafe readPtr[i]) }
+            #expect(n == Cardinal(UInt(payload.count)))
+            let received = (0..<Int(clamping: n)).map { i in unsafe readPtr[i] }
             #expect(received == payload)
         }
     }
@@ -99,7 +98,7 @@
                 into: readPtr
             )
 
-            #expect(n == payload.count)
+            #expect(n == Cardinal(UInt(payload.count)))
         }
     }
 

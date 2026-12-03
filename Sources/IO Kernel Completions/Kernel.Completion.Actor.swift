@@ -57,7 +57,7 @@
     extension Kernel.Completion.Actor {
 
         // swift-format-ignore: UseShorthandTypeNames
-        private typealias Registry = Dictionary::Dictionary<
+        private typealias Registry = Dictionary::Dictionary<  // swiftlint:disable:this syntactic_sugar
             Kernel.Completion.Token, Kernel.Completion.Entry
         >
     }
@@ -129,7 +129,7 @@
             for unsafe event in unsafe events {
                 if let entry = entries.removeValue(forKey: event.token) {
                     if entry.flag.isSet && !event.result.isSuccess {
-                        entry.resolveAsCancelled()
+                        entry.cancel()
                     } else {
                         entry.resolve(with: event)
                     }
@@ -144,7 +144,7 @@
             }
             for id in remainingIDs {
                 if let entry = entries.removeValue(forKey: id) {
-                    entry.resolveAsCancelled()
+                    entry.cancel()
                 }
             }
         }
@@ -179,7 +179,7 @@
             }
 
             if let err = submitError {
-                entry.resolveAsCancelled()
+                entry.cancel()
                 throw err
             }
 

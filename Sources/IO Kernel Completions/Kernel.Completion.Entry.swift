@@ -48,7 +48,7 @@ extension Kernel.Completion.Entry {
         _continuation = nil
     }
 
-    public consuming func resolveAsCancelled() {
+    public consuming func cancel() {
         guard let continuation = _continuation else {
             preconditionFailure("Completion.Entry holds its continuation until it is resolved")
         }

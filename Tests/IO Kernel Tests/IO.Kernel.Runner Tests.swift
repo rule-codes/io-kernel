@@ -2,7 +2,7 @@ import IO_Kernel_Test_Support
 import Testing
 
 @Suite
-private struct `Test` {
+private struct `Runner Tests` {
     @Suite struct `Unit` {}
     @Suite struct `Edge Case` {}
     @Suite struct `Integration` {}
@@ -28,7 +28,7 @@ extension SimpleExecutor {
     }
 }
 
-extension Test.Unit {
+extension `Runner Tests`.Unit {
 
     @Test
     func `Runner stores executor and shutdown closures`() async {

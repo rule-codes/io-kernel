@@ -7,18 +7,18 @@
 
         public static func completions(on actor: Kernel.Completion.Actor) -> IO<Basic.Capabilities> {
             let capabilities = Basic.Capabilities(
-                read: { fd, buf throws(Basic.Error) -> Int in
+                read: { fd, buf throws(Basic.Error) -> Cardinal in
                     do throws(Kernel.Completion.Failure) {
                         return try await actor.read(from: fd, into: &buf)
                     } catch {
-                        throw error.basicError
+                        throw Basic.Error(error)
                     }
                 },
-                write: { fd, buf throws(Basic.Error) -> Int in
+                write: { fd, buf throws(Basic.Error) -> Cardinal in
                     do throws(Kernel.Completion.Failure) {
                         return try await actor.write(to: fd, from: buf)
                     } catch {
-                        throw error.basicError
+                        throw Basic.Error(error)
                     }
                 },
                 close: { fd in
@@ -28,7 +28,7 @@
                     do throws(Kernel.Completion.Failure) {
                         try await actor.ready(from: fd, interest: interest)
                     } catch {
-                        throw error.basicError
+                        throw Basic.Error(error)
                     }
                 }
             )

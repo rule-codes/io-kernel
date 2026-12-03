@@ -1,35 +1,29 @@
 import Kernel
 
-extension Kernel.IO.Read.Error {
+extension Basic.Error {
 
     @usableFromInline
-    package var basicError: Basic.Error {
+    package init(_ error: Kernel.IO.Read.Error) {
         let brokenPipe: Error::Error.Code
         #if os(Windows)
             brokenPipe = .Windows.ERROR_BROKEN_PIPE
         #else
             brokenPipe = .EPIPE
         #endif
-        if code == brokenPipe {
-            return .brokenPipe
-        }
-        return .platform(code)
+        self = error.code == brokenPipe ? .brokenPipe : .platform(error.code)
     }
 }
 
-extension Kernel.IO.Write.Error {
+extension Basic.Error {
 
     @usableFromInline
-    package var basicError: Basic.Error {
+    package init(_ error: Kernel.IO.Write.Error) {
         let brokenPipe: Error::Error.Code
         #if os(Windows)
             brokenPipe = .Windows.ERROR_BROKEN_PIPE
         #else
             brokenPipe = .EPIPE
         #endif
-        if code == brokenPipe {
-            return .brokenPipe
-        }
-        return .platform(code)
+        self = error.code == brokenPipe ? .brokenPipe : .platform(error.code)
     }
 }

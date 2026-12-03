@@ -194,12 +194,12 @@ let package = Package(
                 .target(name: "IO Kernel"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Test Support", package: "kernel"),
-                .product(name: "IO", package: "io"),
+                .product(name: "IO Test Support", package: "io"),
                 .product(name: "Thread Actor", package: "thread"),
                 .product(name: "Executors", package: "executors"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Span", package: "span"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Memory Test Support", package: "memory"),
+                .product(name: "Span Test Support", package: "span"),
                 .target(name: "IO Kernel Completions"),
                 .target(name: "IO Kernel Events"),
                 .product(name: "Kernel Completion", package: "kernel"),
@@ -220,17 +220,6 @@ let package = Package(
         ),
 
         .testTarget(
-            name: "IO Kernel Blocking Tests",
-            dependencies: [
-                .target(name: "IO Kernel Test Support"),
-                .product(name: "Span", package: "span"),
-                .product(name: "Executors", package: "executors"),
-                .product(name: "Kernel", package: "kernel"),
-                .product(name: "Memory", package: "memory"),
-            ],
-            path: "Tests/IO Kernel Blocking Tests"
-        ),
-        .testTarget(
             name: "IO Kernel Completions Tests",
             dependencies: [
                 .target(name: "IO Kernel Completions"),
@@ -246,6 +235,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IO Kernel"),
                 .target(name: "IO Kernel Test Support"),
+                .product(name: "Executors", package: "executors"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Memory", package: "memory"),

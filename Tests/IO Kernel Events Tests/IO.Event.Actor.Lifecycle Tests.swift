@@ -61,7 +61,7 @@
                 }
             }
             let watchdog = Task {
-                try? await Task.sleep(for: .seconds(2))
+                do { try await Task.sleep(for: .seconds(2)) } catch {}
                 waiter.cancel()
             }
             let failure = await waiter.value
