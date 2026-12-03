@@ -1,7 +1,7 @@
 #if !os(Windows)
     import Kernel
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         enum RetryDecision: Equatable, Sendable {
             case retry
@@ -10,7 +10,7 @@
         }
     }
 
-    extension Event.Actor.RetryDecision {
+    extension Kernel.Event.Actor.RetryDecision {
 
         init(for error: Kernel.Event.Driver.Error) {
             switch error {

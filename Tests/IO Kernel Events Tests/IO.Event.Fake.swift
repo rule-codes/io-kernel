@@ -5,12 +5,12 @@
 
     @_spi(Syscall) @testable import IO_Kernel_Events
 
-    extension Event {
+    extension Kernel.Event {
 
         enum Fake {}
     }
 
-    extension Event.Fake {
+    extension Kernel.Event.Fake {
 
         static func make(controller: Controller) -> Kernel.Event.Source {
             let fakeWakeup = Kernel.Wakeup.Channel {
@@ -67,7 +67,7 @@
         }
     }
 
-    extension Event.Fake {
+    extension Kernel.Event.Fake {
 
         final class Controller: @unchecked Sendable {
             let state: Mutex<State>
@@ -78,7 +78,7 @@
         }
     }
 
-    extension Event.Fake.Controller {
+    extension Kernel.Event.Fake.Controller {
         struct State {
 
             var registrations: [Kernel.Event.ID: Registration] = [:]

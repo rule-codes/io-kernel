@@ -2,7 +2,7 @@
     import IO_Kernel_Events
     import Testing
 
-    extension Event {
+    extension Kernel.Event {
         @Suite
         struct `Test` {
 

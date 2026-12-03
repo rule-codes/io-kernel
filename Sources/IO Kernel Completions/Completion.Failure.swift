@@ -1,6 +1,6 @@
 #if !os(Windows)
 
-    extension Completion {
+    extension Kernel.Completion {
 
         public enum Failure: Swift.Error, Equatable {
 
@@ -18,7 +18,7 @@
 
     extension Kernel.Descriptor.Duplicate.Error {
 
-        public var completionFailure: Completion.Failure {
+        public var completionFailure: Kernel.Completion.Failure {
             switch self {
             case .handle: .invalidDescriptor
             case .tooManyOpen: .tooManyOpen
@@ -29,7 +29,7 @@
 
     extension Error::Error {
 
-        public var completionFailure: Completion.Failure {
+        public var completionFailure: Kernel.Completion.Failure {
             .platform(self.code)
         }
     }

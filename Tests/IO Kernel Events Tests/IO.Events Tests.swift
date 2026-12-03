@@ -5,21 +5,21 @@
     import Span
     import Testing
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
         @Suite(
 
             .disabled(
                 if: Toolchain.hasTaggedMetadataSIGSEGV,
-                "catalog §A9: Event.Actor() drives a real Kernel.Event.Driver whose registry is Dictionary<Kernel.Event.ID, Registration> (site 3, Kernel.Event.ID = Tagged<ISO.9945.Kernel.Event, UInt>); swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert (register, via io.write/read/ready) on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
+                "catalog §A9: Kernel.Event.Actor() drives a real Kernel.Event.Driver whose registry is Dictionary<Kernel.Event.ID, Registration> (site 3, Kernel.Event.ID = Tagged<ISO.9945.Kernel.Event, UInt>); swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert (register, via io.write/read/ready) on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
             )
         )
         struct `Test` {}
     }
 
-    extension Event.Actor.Test {
+    extension Kernel.Event.Actor.Test {
         @Test
         func `pipe round-trip: write then read returns the bytes written`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
@@ -53,10 +53,10 @@
         }
     }
 
-    extension Event.Actor.Test {
+    extension Kernel.Event.Actor.Test {
         @Test
         func `ready on a pipe write-end returns immediately when writable`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
@@ -68,7 +68,7 @@
 
         @Test
         func `ready then write+read composes: explicit readiness before syscall`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
@@ -103,10 +103,10 @@
         }
     }
 
-    extension Event.Actor.Test {
+    extension Kernel.Event.Actor.Test {
         @Test
         func `IO.events witness carries a non-default unownedExecutor`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let io = IO.events(on: actor)
 
             _ = unsafe io.unownedExecutor
@@ -114,7 +114,7 @@
 
         @Test
         func `two IO.events witnesses from the same Events share a reactor thread`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let ioA = IO.events(on: actor)
             let ioB = IO.events(on: actor)
 

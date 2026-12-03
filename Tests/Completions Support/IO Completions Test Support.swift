@@ -190,14 +190,14 @@
         }
     }
 
-    extension Completion.Actor {
+    extension Kernel.Completion.Actor {
 
         public static func fake(
             maxCompletionsPerPoll: Kernel::Kernel.Completion.Event.Count = 256
-        ) -> (Completion.Actor, Kernel::Kernel.Completion.Fake) {
+        ) -> (Kernel.Completion.Actor, Kernel::Kernel.Completion.Fake) {
             let backend = Kernel::Kernel.Completion.Fake()
             backend.holdUntilStarted()
-            let actor = Completion.Actor(
+            let actor = Kernel.Completion.Actor(
                 kernel: Kernel::Kernel.Completion.fake(backend),
                 maxCompletionsPerPoll: maxCompletionsPerPoll
             )

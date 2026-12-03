@@ -5,16 +5,16 @@
     import Memory
     public import Span
 
-    extension Completion.Actor {
+    extension Kernel.Completion.Actor {
 
         public func read(
             from fd: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
-        ) async throws(Completion.Failure) -> Int {
+        ) async throws(Kernel.Completion.Failure) -> Int {
             guard output.freeCapacity > 0 else { return 0 }
             return try await unsafe output.withUnsafeMutableBufferPointer {
                 buffer,
-                initializedCount async throws(Completion.Failure) -> Int in
+                initializedCount async throws(Kernel.Completion.Failure) -> Int in
                 guard let base = unsafe buffer.baseAddress else {
                     preconditionFailure("an output span with free capacity has a base address")
                 }
@@ -29,7 +29,7 @@
                 let count = try await submit(
                     .read(address: address, length: length, offset: nil),
                     descriptor: consume descriptor
-                ) { event throws(Completion.Failure) in
+                ) { event throws(Kernel.Completion.Failure) in
                     if let error = event.result.failure { throw error.completionFailure }
                     guard let value = event.result.value else {
                         preconditionFailure("a completion without a failure carries a value")
@@ -44,10 +44,10 @@
         public func write(
             to fd: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
-        ) async throws(Completion.Failure) -> Int {
+        ) async throws(Kernel.Completion.Failure) -> Int {
             guard !bytes.isEmpty else { return 0 }
             return try await unsafe bytes.withUnsafeBufferPointer {
-                buffer async throws(Completion.Failure) -> Int in
+                buffer async throws(Kernel.Completion.Failure) -> Int in
                 guard let base = unsafe buffer.baseAddress else {
                     preconditionFailure("a span with elements has a base address")
                 }
@@ -62,7 +62,7 @@
                 return try await submit(
                     .write(address: address, length: length, offset: nil),
                     descriptor: consume descriptor
-                ) { event throws(Completion.Failure) in
+                ) { event throws(Kernel.Completion.Failure) in
                     if let error = event.result.failure { throw error.completionFailure }
                     guard let value = event.result.value else {
                         preconditionFailure("a completion without a failure carries a value")
@@ -83,7 +83,7 @@
         public func ready(
             from fd: borrowing Kernel.Descriptor,
             interest: Kernel.Event.Interest
-        ) async throws(Completion.Failure) {
+        ) async throws(Kernel.Completion.Failure) {
             let descriptor: Kernel.Descriptor?
             do throws(Kernel.Descriptor.Duplicate.Error) {
                 descriptor = try Kernel.Descriptor.Duplicate.duplicate(fd)
@@ -94,7 +94,7 @@
             _ = try await submit(
                 .readiness(events: interest),
                 descriptor: consume descriptor
-            ) { event throws(Completion.Failure) in
+            ) { event throws(Kernel.Completion.Failure) in
                 if let error = event.result.failure { throw error.completionFailure }
             }
         }

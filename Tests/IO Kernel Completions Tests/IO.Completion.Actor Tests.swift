@@ -22,7 +22,7 @@
                 @Suite struct `Unit` {
 
                     @Test func `init with fake kernel boots executor`() async {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         #expect(!backend.isClosed)
                         _ = actor
                     }
@@ -30,7 +30,7 @@
                     @Test func `deinit shuts down backend`() async {
                         let backend: Kernel.Completion.Fake
                         do {
-                            let (actor, b) = Completion.Actor.fake()
+                            let (actor, b) = Kernel.Completion.Actor.fake()
                             backend = b
                             #expect(!backend.isClosed)
                             _ = actor
@@ -39,7 +39,7 @@
                     }
 
                     @Test func `submit records in backend`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.onSubmit = { submission in
                             Kernel.Completion.Event(
                                 token: submission.token,
@@ -52,7 +52,7 @@
                     }
 
                     @Test func `flush is called after submit`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.onSubmit = { submission in
                             Kernel.Completion.Event(
                                 token: submission.token,
@@ -65,7 +65,7 @@
                     }
 
                     @Test func `ID generation is monotonic`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.onSubmit = { submission in
                             Kernel.Completion.Event(
                                 token: submission.token,
@@ -84,10 +84,10 @@
                 @Suite struct `Edge Case` {
 
                     @Test func `rejected submission throws the kernel error`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.reject(with: .submissionQueueFull)
                         let pipe = try Kernel.Pipe.pipe()
-                        await #expect(throws: Completion.Failure.kernel(.submissionQueueFull)) {
+                        await #expect(throws: Kernel.Completion.Failure.kernel(.submissionQueueFull)) {
                             try await actor.ready(from: pipe.read, interest: .read)
                         }
                         #expect(backend.submissions.isEmpty)
@@ -95,7 +95,7 @@
 
                     @Test(.timeLimit(.minutes(1)))
                     func `success completion after cancel began reaches the caller`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.response = { submission in
                             guard case .cancel(let target) = submission.opcode else { return [] }
                             return [
@@ -103,8 +103,8 @@
                                 Kernel.Completion.Event(token: submission.token, result: .init(rawValue: 0)),
                             ]
                         }
-                        let call = Task { () async -> Result<Int32, Completion.Failure> in
-                            do throws(Completion.Failure) {
+                        let call = Task { () async -> Result<Int32, Kernel.Completion.Failure> in
+                            do throws(Kernel.Completion.Failure) {
                                 return .success(try await actor.submit(.noOperation) { $0.result.rawValue })
                             } catch {
                                 return .failure(error)
@@ -124,7 +124,7 @@
 
                     @Test(.timeLimit(.minutes(1)))
                     func `error completion after cancel began throws cancelled`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.response = { submission in
                             guard case .cancel(let target) = submission.opcode else { return [] }
                             return [
@@ -132,8 +132,8 @@
                                 Kernel.Completion.Event(token: submission.token, result: .init(rawValue: 0)),
                             ]
                         }
-                        let call = Task { () async -> Result<Int32, Completion.Failure> in
-                            do throws(Completion.Failure) {
+                        let call = Task { () async -> Result<Int32, Kernel.Completion.Failure> in
+                            do throws(Kernel.Completion.Failure) {
                                 return .success(try await actor.submit(.noOperation) { $0.result.rawValue })
                             } catch {
                                 return .failure(error)
@@ -149,7 +149,7 @@
                     }
 
                     @Test func `error CQE maps to Basic.Error`() async throws {
-                        let (actor, backend) = Completion.Actor.fake()
+                        let (actor, backend) = Kernel.Completion.Actor.fake()
                         backend.onSubmit = { submission in
                             Kernel.Completion.Event(
                                 token: submission.token,

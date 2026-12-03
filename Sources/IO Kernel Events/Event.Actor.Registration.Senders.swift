@@ -1,7 +1,7 @@
 #if !os(Windows)
     import Async_Channel
 
-    extension Event.Actor.Registration {
+    extension Kernel.Event.Actor.Registration {
 
         struct Senders {
             var read: [Async.Channel<Kernel.Event>.Unbounded.Sender] = []
@@ -10,7 +10,7 @@
         }
     }
 
-    extension Event.Actor.Registration.Senders {
+    extension Kernel.Event.Actor.Registration.Senders {
 
         mutating func append(
             _ sender: Async.Channel<Kernel.Event>.Unbounded.Sender,
@@ -26,7 +26,7 @@
         }
     }
 
-    extension Event.Actor.Registration.Senders {
+    extension Kernel.Event.Actor.Registration.Senders {
 
         mutating func remove(
             _ sender: Async.Channel<Kernel.Event>.Unbounded.Sender,
@@ -48,7 +48,7 @@
         }
     }
 
-    extension Event.Actor.Registration.Senders {
+    extension Kernel.Event.Actor.Registration.Senders {
 
         mutating func drain(
             event: Kernel.Event,
@@ -94,7 +94,7 @@
         }
     }
 
-    extension Event.Actor.Registration.Senders {
+    extension Kernel.Event.Actor.Registration.Senders {
 
         func closeAll() {
             for sender in read { sender.close() }

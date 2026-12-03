@@ -5,17 +5,17 @@
 
     extension IO where Capabilities == Basic.Capabilities {
 
-        public static func completions(on actor: Completion.Actor) -> IO<Basic.Capabilities> {
+        public static func completions(on actor: Kernel.Completion.Actor) -> IO<Basic.Capabilities> {
             let capabilities = Basic.Capabilities(
                 read: { fd, buf throws(Basic.Error) -> Int in
-                    do throws(Completion.Failure) {
+                    do throws(Kernel.Completion.Failure) {
                         return try await actor.read(from: fd, into: &buf)
                     } catch {
                         throw error.basicError
                     }
                 },
                 write: { fd, buf throws(Basic.Error) -> Int in
-                    do throws(Completion.Failure) {
+                    do throws(Kernel.Completion.Failure) {
                         return try await actor.write(to: fd, from: buf)
                     } catch {
                         throw error.basicError
@@ -25,7 +25,7 @@
                     await actor.close(consume fd)
                 },
                 ready: { fd, interest throws(Basic.Error) in
-                    do throws(Completion.Failure) {
+                    do throws(Kernel.Completion.Failure) {
                         try await actor.ready(from: fd, interest: interest)
                     } catch {
                         throw error.basicError
@@ -42,7 +42,7 @@
         }
 
         public static func completions() throws(Kernel::Kernel.Completion.Error) -> IO<Basic.Capabilities> {
-            completions(on: try Completion.Actor.shared())
+            completions(on: try Kernel.Completion.Actor.shared())
         }
     }
 

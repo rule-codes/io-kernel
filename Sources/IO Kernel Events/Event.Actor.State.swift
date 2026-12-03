@@ -1,5 +1,5 @@
 #if !os(Windows)
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         enum State: Sendable {
             case running

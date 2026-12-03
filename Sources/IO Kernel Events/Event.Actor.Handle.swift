@@ -1,8 +1,8 @@
 #if !os(Windows)
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         internal final class Handle: @unsafe @unchecked Sendable {
-            weak var actor: Event.Actor?
+            weak var actor: Kernel.Event.Actor?
 
             init() {}
         }

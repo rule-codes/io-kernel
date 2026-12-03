@@ -1,6 +1,6 @@
 import Kernel_Completion
 
-extension Completion {
+extension Kernel.Completion {
 
     public struct Entry: ~Copyable {
 
@@ -11,7 +11,7 @@ extension Completion {
         @usableFromInline
         var descriptor: Kernel.Descriptor?
 
-        public let flag: Completion.Cancellation
+        public let flag: Kernel.Completion.Cancellation
 
         var _continuation: CheckedContinuation<Kernel.Completion.Event?, Never>?
 
@@ -19,7 +19,7 @@ extension Completion {
             id: Kernel.Completion.Token,
             opcode: Kernel.Completion.Submission.Opcode,
             descriptor: consuming Kernel.Descriptor?,
-            flag: Completion.Cancellation,
+            flag: Kernel.Completion.Cancellation,
             continuation: CheckedContinuation<Kernel.Completion.Event?, Never>
         ) {
             self.id = id
@@ -38,7 +38,7 @@ extension Completion {
     }
 }
 
-extension Completion.Entry {
+extension Kernel.Completion.Entry {
 
     public consuming func resolve(with event: Kernel.Completion.Event) {
         guard let continuation = _continuation else {

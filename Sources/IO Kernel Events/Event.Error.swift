@@ -1,7 +1,7 @@
 #if !os(Windows)
     public import Kernel
 
-    extension Event {
+    extension Kernel.Event {
 
         public enum Error: Swift.Error, Equatable {
 
@@ -23,7 +23,7 @@
         }
     }
 
-    extension Event.Error: CustomStringConvertible {
+    extension Kernel.Event.Error: CustomStringConvertible {
         public var description: Swift.String {
             switch self {
             case .platform(let code):
@@ -56,7 +56,7 @@
 #endif
 
 #if !os(Windows)
-    extension Event.Error {
+    extension Kernel.Event.Error {
 
         @inlinable
         package init(_ error: Kernel.Event.Driver.Error) {

@@ -12,9 +12,9 @@
 
             @Test
             func `Interest OptionSet operations`() {
-                let read: Event.Interest = .read
-                let write: Event.Interest = .write
-                let both: Event.Interest = [.read, .write]
+                let read: Kernel.Event.Interest = .read
+                let write: Kernel.Event.Interest = .write
+                let both: Kernel.Event.Interest = [.read, .write]
 
                 #expect(both.contains(.read))
                 #expect(both.contains(.write))
@@ -24,7 +24,7 @@
 
             @Test
             func `Event creation and properties`() {
-                let id = Event.ID(42)
+                let id = Kernel.Event.ID(UInt(42))
                 let event = Kernel.Event(
                     id: id,
                     interest: [.read, .write],
@@ -40,7 +40,7 @@
 
             @Test
             func `Event.Options combinations`() {
-                let flags: Event.Options = [.error, .hangup]
+                let flags: Kernel.Event.Options = [.error, .hangup]
 
                 #expect(flags.contains(.error))
                 #expect(flags.contains(.hangup))
@@ -49,9 +49,9 @@
 
             @Test
             func `ID equality and hashing`() {
-                let id1 = Event.ID(100)
-                let id2 = Event.ID(100)
-                let id3 = Event.ID(200)
+                let id1 = Kernel.Event.ID(UInt(100))
+                let id2 = Kernel.Event.ID(UInt(100))
+                let id3 = Kernel.Event.ID(UInt(200))
 
                 #expect(id1 == id2)
                 #expect(id1 != id3)
@@ -60,15 +60,15 @@
 
             @Test
             func `Token creation and ID access`() {
-                let _ = Event.ID(42)
+                let _ = Kernel.Event.ID(UInt(42))
 
             }
 
             @Test
             func `Error descriptions`() {
-                let platformError = Event.Error.platform(.posix(22))
-                let invalidDesc = Event.Error.invalidDescriptor
-                let writeClosed = Event.Error.writeClosed
+                let platformError = Kernel.Event.Error.platform(.posix(22))
+                let invalidDesc = Kernel.Event.Error.invalidDescriptor
+                let writeClosed = Kernel.Event.Error.writeClosed
 
                 #expect(platformError.description.contains("Platform"))
                 #expect(invalidDesc.description.contains("Invalid"))

@@ -5,28 +5,28 @@
 
     @testable import IO_Kernel_Events
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
         @Suite
         struct `Edge Case` {}
     }
 
-    extension Event.Actor.`Edge Case` {
+    extension Kernel.Event.Actor.`Edge Case` {
 
         private enum Sink {
             // SAFETY: every read and write of `actors` happens inside `lock.withLock`.
-            nonisolated(unsafe) static var actors: [Event.Actor] = []
+            nonisolated(unsafe) static var actors: [Kernel.Event.Actor] = []
             // SAFETY: allocated once and never mutated after init; the mutex synchronizes itself.
             nonisolated(unsafe) static let lock = Kernel.Thread.Mutex()
 
-            static func retain(_ actor: Event.Actor) {
+            static func retain(_ actor: Kernel.Event.Actor) {
                 unsafe lock.withLock { unsafe actors.append(actor) }
             }
         }
 
         @Test(.timeLimit(.minutes(1)))
         func `fatal poll error: actor leaves running and register fails fast`() async throws {
-            let controller = Event.Fake.Controller()
-            let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+            let controller = Kernel.Event.Fake.Controller()
+            let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
             Sink.retain(actor)
 
             controller.failNextPoll(with: .invalidDescriptor)
@@ -36,15 +36,15 @@
             }
 
             let pipe = try Kernel.Pipe.pipe()
-            await #expect(throws: Event.Failure.left(.shutdown)) {
+            await #expect(throws: Kernel.Event.Failure.left(.shutdown)) {
                 _ = try await actor.register(pipe.read)
             }
         }
 
         @Test(.timeLimit(.minutes(1)))
         func `fatal poll error: wait fails fast instead of hanging`() async throws {
-            let controller = Event.Fake.Controller()
-            let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+            let controller = Kernel.Event.Fake.Controller()
+            let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
             Sink.retain(actor)
 
             controller.failNextPoll(with: .invalidDescriptor)
@@ -52,9 +52,9 @@
                 try await Task.sleep(for: .milliseconds(1))
             }
 
-            let waiter = Task { () async -> Event.Failure? in
-                do throws(Event.Failure) {
-                    try await actor.wait(for: Event.ID(0), interest: .read)
+            let waiter = Task { () async -> Kernel.Event.Failure? in
+                do throws(Kernel.Event.Failure) {
+                    try await actor.wait(for: Kernel.Event.ID(UInt(0)), interest: .read)
                     return nil
                 } catch {
                     return error
@@ -71,8 +71,8 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `explicit repeated shutdown rejects register and wait`() async throws {
-            let controller = Event.Fake.Controller()
-            let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+            let controller = Kernel.Event.Fake.Controller()
+            let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
             Sink.retain(actor)
 
             await actor.shutdown()
@@ -81,25 +81,25 @@
             let state = await actor.state
             #expect(state == .shuttingDown)
             let pipe = try Kernel.Pipe.pipe()
-            await #expect(throws: Event.Failure.left(.shutdown)) {
+            await #expect(throws: Kernel.Event.Failure.left(.shutdown)) {
                 _ = try await actor.register(pipe.read)
             }
-            await #expect(throws: Event.Failure.left(.shutdown)) {
-                try await actor.wait(for: Event.ID(0), interest: .read)
+            await #expect(throws: Kernel.Event.Failure.left(.shutdown)) {
+                try await actor.wait(for: Kernel.Event.ID(UInt(0)), interest: .read)
             }
         }
 
         #if compiler(>=6.4)
             @Test(.timeLimit(.minutes(1)))
             func `arm failure propagates typed error and rolls back sender`() async throws {
-                let controller = Event.Fake.Controller()
-                let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+                let controller = Kernel.Event.Fake.Controller()
+                let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
                 let pipe = try Kernel.Pipe.pipe()
                 let id = try await actor.register(pipe.read)
                 controller.failNextArm(with: .invalidDescriptor)
 
-                let failure: Event.Failure?
-                do throws(Event.Failure) {
+                let failure: Kernel.Event.Failure?
+                do throws(Kernel.Event.Failure) {
                     try await actor.wait(for: id, interest: .read)
                     failure = nil
                 } catch {
@@ -115,12 +115,12 @@
             func `cancelled wait removes only its sender and preserves a same-interest survivor`()
                 async throws
             {
-                let controller = Event.Fake.Controller()
-                let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+                let controller = Kernel.Event.Fake.Controller()
+                let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
                 let pipe = try Kernel.Pipe.pipe()
                 let id = try await actor.register(pipe.read)
-                let cancelled = Task { () async -> Event.Failure? in
-                    do throws(Event.Failure) {
+                let cancelled = Task { () async -> Kernel.Event.Failure? in
+                    do throws(Kernel.Event.Failure) {
                         try await actor.wait(for: id, interest: .read)
                         return nil
                     } catch {
@@ -130,8 +130,8 @@
                 while controller.armCount() < 1 {
                     try await Task.sleep(for: .milliseconds(1))
                 }
-                let survivor = Task { () async -> Event.Failure? in
-                    do throws(Event.Failure) {
+                let survivor = Task { () async -> Kernel.Event.Failure? in
+                    do throws(Kernel.Event.Failure) {
                         try await actor.wait(for: id, interest: .read)
                         return nil
                     } catch {
@@ -154,12 +154,12 @@
 
             @Test(.timeLimit(.minutes(1)))
             func `deregister ends a pending wait with deregistered`() async throws {
-                let controller = Event.Fake.Controller()
-                let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+                let controller = Kernel.Event.Fake.Controller()
+                let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
                 let pipe = try Kernel.Pipe.pipe()
                 let id = try await actor.register(pipe.read)
-                let waiter = Task { () async -> Event.Failure? in
-                    do throws(Event.Failure) {
+                let waiter = Task { () async -> Kernel.Event.Failure? in
+                    do throws(Kernel.Event.Failure) {
                         try await actor.wait(for: id, interest: .read)
                         return nil
                     } catch {
@@ -179,12 +179,12 @@
 
             @Test(.timeLimit(.minutes(1)))
             func `cancellation racing dispatch completes exactly once`() async throws {
-                let controller = Event.Fake.Controller()
-                let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+                let controller = Kernel.Event.Fake.Controller()
+                let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
                 let pipe = try Kernel.Pipe.pipe()
                 let id = try await actor.register(pipe.read)
-                let waiter = Task { () async -> Event.Failure? in
-                    do throws(Event.Failure) {
+                let waiter = Task { () async -> Kernel.Event.Failure? in
+                    do throws(Kernel.Event.Failure) {
                         try await actor.wait(for: id, interest: .read)
                         return nil
                     } catch {
@@ -205,12 +205,12 @@
 
             @Test(.timeLimit(.minutes(1)))
             func `cancellation racing shutdown closes waiter and clears tables`() async throws {
-                let controller = Event.Fake.Controller()
-                let actor = Event.Actor(source: Event.Fake.make(controller: controller))
+                let controller = Kernel.Event.Fake.Controller()
+                let actor = Kernel.Event.Actor(source: Kernel.Event.Fake.make(controller: controller))
                 let pipe = try Kernel.Pipe.pipe()
                 let id = try await actor.register(pipe.read)
-                let waiter = Task { () async -> Event.Failure? in
-                    do throws(Event.Failure) {
+                let waiter = Task { () async -> Kernel.Event.Failure? in
+                    do throws(Kernel.Event.Failure) {
                         try await actor.wait(for: id, interest: .read)
                         return nil
                     } catch {

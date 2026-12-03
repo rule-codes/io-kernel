@@ -1,6 +1,6 @@
 #if !os(Windows)
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         struct Registration {
             var senders: Senders = Senders()

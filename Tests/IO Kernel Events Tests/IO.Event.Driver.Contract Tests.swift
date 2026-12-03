@@ -5,7 +5,7 @@
 
     @testable import IO_Kernel_Events
 
-    extension Event.Fake {
+    extension Kernel.Event.Fake {
         @Suite(
 
             .disabled(
@@ -17,8 +17,8 @@
 
             @Test
             func `register creates valid ID and stores mapping`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -33,8 +33,8 @@
 
             @Test
             func `register with multiple interests stores all`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -10),
@@ -48,8 +48,8 @@
 
             @Test
             func `register generates unique IDs`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id1 = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -1),
@@ -71,8 +71,8 @@
 
             @Test
             func `modify updates interest correctly`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -86,8 +86,8 @@
 
             @Test
             func `modify can add interests`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -102,8 +102,8 @@
 
             @Test
             func `modify can remove interests`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -117,10 +117,10 @@
 
             @Test
             func `modify on unregistered ID throws notRegistered`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
-                let fakeID = Event.ID(999)
+                let fakeID = Kernel.Event.ID(UInt(999))
 
                 #expect(throws: Kernel.Event.Driver.Error.notRegistered) {
                     try source.modify(id: fakeID, interest: .write)
@@ -129,8 +129,8 @@
 
             @Test
             func `deregister removes registration`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -144,8 +144,8 @@
 
             @Test
             func `deregister is idempotent`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -159,17 +159,17 @@
 
             @Test
             func `deregister on never-registered ID succeeds`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
-                let fakeID = Event.ID(999)
+                let fakeID = Kernel.Event.ID(UInt(999))
                 try source.deregister(id: fakeID)
             }
 
             @Test
             func `poll drops events for deregistered IDs`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -186,8 +186,8 @@
 
             @Test
             func `poll returns events for registered IDs`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
@@ -205,8 +205,8 @@
 
             @Test
             func `poll returns multiple events in order`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 let id1 = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -1),
@@ -231,8 +231,8 @@
 
             @Test
             func `wakeup causes poll to return immediately`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
                 let wakeup = source.wakeup
 
                 wakeup.wake()
@@ -244,8 +244,8 @@
 
             @Test
             func `close cleans up state`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
                 _ = try source.register(descriptor: Kernel.Descriptor(_rawValue: -42), interest: .read)
 
                 source.close()
@@ -254,8 +254,8 @@
 
             @Test
             func `simulated shutdown rejects new registrations`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
 
                 controller.simulateShutdown()
 
@@ -266,8 +266,8 @@
 
             @Test
             func `simulated shutdown rejects modify`() throws {
-                let controller = Event.Fake.Controller()
-                var source = Event.Fake.make(controller: controller)
+                let controller = Kernel.Event.Fake.Controller()
+                var source = Kernel.Event.Fake.make(controller: controller)
                 let id = try source.register(
                     descriptor: Kernel.Descriptor(_rawValue: -42),
                     interest: .read
@@ -285,7 +285,7 @@
     extension Kernel.Event {
 
         static var empty: Kernel.Event {
-            Kernel.Event(id: Event.ID(0), interest: [], flags: [])
+            Kernel.Event(id: Kernel.Event.ID(UInt(0)), interest: [], flags: [])
         }
     }
 

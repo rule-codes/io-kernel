@@ -8,7 +8,7 @@ import Testing
 
     .disabled(
         if: Toolchain.hasTaggedMetadataSIGSEGV,
-        "catalog §A9: IO.default() falls through to a real strategy actor — Completion.Actor's Registry (site 4, Kernel.Completion.Token key) on Linux with io_uring, or Event.Actor's Kernel.Event.Driver registry (site 3, Kernel.Event.ID key) otherwise — both Dictionary<Tagged-key, …>; swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
+        "catalog §A9: IO.default() falls through to a real strategy actor — Kernel.Completion.Actor's Registry (site 4, Kernel.Completion.Token key) on Linux with io_uring, or Kernel.Event.Actor's Kernel.Event.Driver registry (site 3, Kernel.Event.ID key) otherwise — both Dictionary<Tagged-key, …>; swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
     )
 )
 private struct `Test` {

@@ -1,9 +1,9 @@
 #if !os(Windows)
 
-    extension Completion.Actor {
+    extension Kernel.Completion.Actor {
 
         internal final class Handle: @unsafe @unchecked Sendable {
-            weak var actor: Completion.Actor?
+            weak var actor: Kernel.Completion.Actor?
 
             init() {}
         }

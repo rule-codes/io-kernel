@@ -7,22 +7,22 @@
 
     @testable import IO_Kernel_Events
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
         @Suite(
 
             .disabled(
                 if: Toolchain.hasTaggedMetadataSIGSEGV,
-                "catalog §A9: Event.Actor() drives a real Kernel.Event.Driver whose registry is Dictionary<Kernel.Event.ID, Registration> (site 3, Kernel.Event.ID = Tagged<ISO.9945.Kernel.Event, UInt>); swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert (register, via actor.register/io.write/read/ready) on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
+                "catalog §A9: Kernel.Event.Actor() drives a real Kernel.Event.Driver whose registry is Dictionary<Kernel.Event.ID, Registration> (site 3, Kernel.Event.ID = Tagged<ISO.9945.Kernel.Event, UInt>); swift_getTypeByMangledName null-deref SIGSEGV on the first registry insert (register, via actor.register/io.write/read/ready) on compiler(<6.4). Fixed on Swift 6.4+. See rule-codes/Issues/swift-issue-tagged-dictionary-insert-metadata-crash."
             )
         )
         struct `Concurrent Ready` {}
     }
 
-    extension Event.Actor.`Concurrent Ready` {
+    extension Kernel.Event.Actor.`Concurrent Ready` {
 
         @Test
         func `two concurrent awaits on the same registration ID`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
@@ -46,11 +46,11 @@
         }
     }
 
-    extension Event.Actor.`Concurrent Ready` {
+    extension Kernel.Event.Actor.`Concurrent Ready` {
 
         @Test
         func `sequential io.ready calls on the same fd`() async throws {
-            let actor = try Event.Actor()
+            let actor = try Kernel.Event.Actor()
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()

@@ -2,7 +2,7 @@
     extension Kernel.IO.Read.Error {
 
         @usableFromInline
-        package var eventError: Event.Error {
+        package var eventError: Kernel.Event.Error {
             if code == .EPIPE {
                 return .readClosed
             }
@@ -13,7 +13,7 @@
     extension Kernel.IO.Write.Error {
 
         @usableFromInline
-        package var eventError: Event.Error {
+        package var eventError: Kernel.Event.Error {
             if code == .EPIPE {
                 return .writeClosed
             }

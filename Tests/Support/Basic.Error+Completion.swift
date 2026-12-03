@@ -2,7 +2,7 @@
 
     public import IO_Kernel_Completions
 
-    extension Completion.Failure {
+    extension Kernel.Completion.Failure {
 
         @usableFromInline
         package var basicError: Basic.Error {

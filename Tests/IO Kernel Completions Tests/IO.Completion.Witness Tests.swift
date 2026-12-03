@@ -121,7 +121,7 @@
             @Suite struct `Cancel Handshake` {
                 @Test(.timeLimit(.minutes(1)))
                 func `read returns only after original and cancel CQEs`() async throws {
-                    let (actor, backend) = Completion.Actor.fake()
+                    let (actor, backend) = Kernel.Completion.Actor.fake()
                     backend.response = { submission in
                         guard case .cancel(let target) = submission.opcode else {
                             return []

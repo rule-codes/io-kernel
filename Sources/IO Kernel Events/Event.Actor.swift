@@ -4,7 +4,7 @@
     import Async_Channel
     import Memory
 
-    extension Event {
+    extension Kernel.Event {
 
         public actor Actor {
 
@@ -12,18 +12,18 @@
 
             var state: State = .running
 
-            private var registeredIDs: [Event.ID: Event.ID] = [:]
+            private var registeredIDs: [Kernel.Event.ID: Kernel.Event.ID] = [:]
 
-            var registrations: [Event.ID: Registration] = [:]
+            var registrations: [Kernel.Event.ID: Registration] = [:]
 
             private var isPollingShutdown = false
 
-            public init(maxEventsPerPoll: Kernel.Event.Count = 256) throws(Event.Failure) {
+            public init(maxEventsPerPoll: Kernel.Event.Count = 256) throws(Kernel.Event.Failure) {
                 let source: Kernel.Event.Source
                 do throws(Kernel.Event.Driver.Error) {
                     source = try Kernel.Event.Source.platform()
                 } catch {
-                    throw .right(Event.Error(error))
+                    throw .right(Kernel.Event.Error(error))
                 }
                 let handle = Handle()
                 self.polling = unsafe Kernel.Thread.Executor.Polling(
@@ -59,7 +59,7 @@
     extension Kernel.Thread.Executor.Polling.Outcome {
 
         init(
-            actorHandle: Event.Actor.Handle,
+            actorHandle: Kernel.Event.Actor.Handle,
             wait: () throws(Kernel.Event.Driver.Error) -> UnsafeBufferPointer<Kernel.Event>
         ) {
             guard let actor = actorHandle.actor else {
@@ -69,15 +69,19 @@
 
             do throws(Kernel.Event.Driver.Error) {
                 let events = unsafe try wait()
+                // swift-linter:disable:next isolation assumption
+                // REASON: `tick` runs on the polling thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
                     guard isolatedSelf.state == .running else { return .halt }
                     unsafe isolatedSelf.dispatch(events)
                     return .continue
                 }
             } catch {
+                // swift-linter:disable:next isolation assumption
+                // REASON: `tick` runs on the polling thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
                     guard isolatedSelf.state == .running else { return .halt }
-                    switch Event.Actor.RetryDecision(for: error) {
+                    switch Kernel.Event.Actor.RetryDecision(for: error) {
                     case .retry:
                         return .continue
 
@@ -94,29 +98,29 @@
         }
     }
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         nonisolated public var unownedExecutor: UnownedSerialExecutor {
             unsafe polling.asUnownedSerialExecutor()
         }
     }
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
-        public static func shared() throws(Event.Failure) -> Event.Actor {
+        public static func shared() throws(Kernel.Event.Failure) -> Kernel.Event.Actor {
             try _shared.get()
         }
 
-        private static let _shared: Result<Event.Actor, Event.Failure> = {
-            do throws(Event.Failure) {
-                return .success(try Event.Actor())
+        private static let _shared: Result<Kernel.Event.Actor, Kernel.Event.Failure> = {
+            do throws(Kernel.Event.Failure) {
+                return .success(try Kernel.Event.Actor())
             } catch {
                 return .failure(error)
             }
         }()
     }
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         fileprivate func dispatch(_ events: UnsafeBufferPointer<Kernel.Event>) {
             for unsafe event in unsafe events {
@@ -146,11 +150,11 @@
         }
     }
 
-    extension Event.Actor {
+    extension Kernel.Event.Actor {
 
         public func register(
             _ fd: borrowing Kernel.Descriptor
-        ) throws(Event.Failure) -> Event.ID {
+        ) throws(Kernel.Event.Failure) -> Kernel.Event.ID {
 
             guard state == .running else { throw .left(.shutdown) }
             let descriptorID = Kernel.Event.ID(descriptor: fd)
@@ -169,14 +173,14 @@
                 }
             }
 
-            let id: Event.ID
+            let id: Kernel.Event.ID
             do throws(Kernel.Event.Driver.Error) {
                 id = try polling.source.register(
                     descriptor: consume duped,
                     interest: [.read, .write]
                 )
             } catch {
-                throw .right(Event.Error(error))
+                throw .right(Kernel.Event.Error(error))
             }
 
             registrations[id] = Registration()
@@ -185,7 +189,7 @@
         }
 
         private func arm(
-            id: Event.ID,
+            id: Kernel.Event.ID,
             interest: Kernel.Event.Interest
         ) throws(Kernel.Event.Driver.Error) {
             try polling.source.arm(id: id, interest: interest)
@@ -193,7 +197,7 @@
 
         private func remove(
             _ sender: Async.Channel<Kernel.Event>.Unbounded.Sender,
-            from registrationID: Event.ID,
+            from registrationID: Kernel.Event.ID,
             interest: Kernel.Event.Interest
         ) {
             guard var registration = registrations[registrationID] else { return }
@@ -202,9 +206,9 @@
         }
 
         public func wait(
-            for registrationID: Event.ID,
+            for registrationID: Kernel.Event.ID,
             interest: Kernel.Event.Interest
-        ) async throws(Event.Failure) {
+        ) async throws(Kernel.Event.Failure) {
 
             guard state == .running else { throw .left(.shutdown) }
             let channel = Async.Channel<Kernel.Event>.Unbounded()
@@ -215,7 +219,7 @@
                 try arm(id: registrationID, interest: interest)
             } catch {
                 remove(sender, from: registrationID, interest: interest)
-                throw Event.Failure.right(Event.Error(error))
+                throw Kernel.Event.Failure.right(Kernel.Event.Error(error))
             }
 
             let ends = (consume channel).take().ends()
@@ -224,16 +228,16 @@
                 received = try await ends.receiver.receive()
             } catch {
                 remove(sender, from: registrationID, interest: interest)
-                throw Event.Failure.left(.cancelled)
+                throw Kernel.Event.Failure.left(.cancelled)
             }
 
             guard received != nil else {
                 throw state == .running
-                    ? Event.Failure.right(.deregistered) : Event.Failure.left(.shutdown)
+                    ? Kernel.Event.Failure.right(.deregistered) : Kernel.Event.Failure.left(.shutdown)
             }
         }
 
-        public func deregister(_ descriptorID: Event.ID) {
+        public func deregister(_ descriptorID: Kernel.Event.ID) {
             guard let registrationID = registeredIDs.removeValue(forKey: descriptorID) else {
                 return
             }

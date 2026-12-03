@@ -2,7 +2,7 @@
 
     public import IO_Kernel_Events
 
-    extension Event.Failure {
+    extension Kernel.Event.Failure {
 
         @usableFromInline
         package var basicError: Basic.Error {
