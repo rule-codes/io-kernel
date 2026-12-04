@@ -1,6 +1,6 @@
 #if !os(Windows)
     @_spi(Syscall) import Kernel
-    import Executors
+    import Thread_Executor
     import Async_Channel
     import Memory
 

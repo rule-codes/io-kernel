@@ -1,5 +1,5 @@
 #if !os(Windows)
-    import Executors
+    import Thread_Executor
     import IO_Kernel_Test_Support
     import Kernel
     import Testing

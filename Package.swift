@@ -44,7 +44,7 @@ let package = Package(
             traits: ["Deque"]
         ),
         .package(
-            url: "https://github.com/rule-codes/executors",
+            url: "https://github.com/rule-codes/linux",
             branch: "main"
         ),
         .package(
@@ -99,7 +99,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "IO", package: "io"),
-                .product(name: "Executors", package: "executors"),
+                .product(name: "Thread Executor", package: "thread"),
                 .product(name: "Async Lifecycle", package: "async"),
                 .product(name: "Async Channel", package: "async"),
                 .product(name: "Heap Primitive", package: "heap"),
@@ -118,7 +118,7 @@ let package = Package(
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Completion", package: "kernel"),
                 .product(name: "IO", package: "io"),
-                .product(name: "Executors", package: "executors"),
+                .product(name: "Thread Executor", package: "thread"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Dictionary", package: "dictionary"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
@@ -148,13 +148,18 @@ let package = Package(
                 .product(name: "Kernel Test Support", package: "kernel"),
                 .product(name: "IO Test Support", package: "io"),
                 .product(name: "Thread Actor", package: "thread"),
-                .product(name: "Executors", package: "executors"),
+                .product(name: "Thread Executor", package: "thread"),
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Memory Test Support", package: "memory"),
                 .product(name: "Span Test Support", package: "span"),
                 .target(name: "IO Kernel Completions"),
                 .target(name: "IO Kernel Events"),
                 .product(name: "Kernel Completion", package: "kernel"),
+                .product(
+                    name: "Linux Test Support",
+                    package: "linux",
+                    condition: .when(platforms: [.linux])
+                ),
             ],
             path: "Tests/Support"
         ),
@@ -167,6 +172,11 @@ let package = Package(
                 .target(name: "IO Kernel Test Support"),
                 .product(name: "Synchronizer Blocking", package: "synchronizer"),
                 .product(name: "Kernel Completion", package: "kernel"),
+                .product(
+                    name: "Linux Test Support",
+                    package: "linux",
+                    condition: .when(platforms: [.linux])
+                ),
             ],
             path: "Tests/Completions Support"
         ),
@@ -187,7 +197,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IO Kernel"),
                 .target(name: "IO Kernel Test Support"),
-                .product(name: "Executors", package: "executors"),
+                .product(name: "Thread Executor", package: "thread"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Memory", package: "memory"),

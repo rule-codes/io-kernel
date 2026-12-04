@@ -4,13 +4,16 @@
     public import IO_Kernel_Test_Support
     import IO_Kernel_Events
     import Synchronizer_Blocking
+    #if os(Linux)
+        import Linux_Test_Support
+    #endif
 
     extension IO where Capabilities == Basic.Capabilities {
 
         /// Completions where the kernel has io_uring, readiness events elsewhere.
         public static func preferred() throws(Basic.Error) -> IO<Basic.Capabilities> {
             #if os(Linux)
-                if Kernel::Kernel.IO.Uring.isSupported {
+                if Linux.Kernel.IO.Uring.isSupported {
                     do throws(Kernel::Kernel.Completion.Error) {
                         return try Self.completions()
                     } catch {
