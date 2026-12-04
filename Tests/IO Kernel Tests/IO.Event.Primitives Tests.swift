@@ -1,3 +1,7 @@
+import Buffer
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
     import IO_Kernel
     import Kernel

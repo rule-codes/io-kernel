@@ -1,10 +1,15 @@
+import Buffer
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
-    public import IO_Kernel
+    import IO_Kernel
 
     extension IO where Capabilities == Basic.Capabilities {
 
-        public static func events(on actor: Kernel.Event.Actor) -> IO<Basic.Capabilities> {
+        static func events(on actor: Kernel.Event.Actor) -> IO<Basic.Capabilities> {
             let capabilities = Basic.Capabilities(
                 read: { fd, buf throws(Basic.Error) -> Cardinal in
                     do throws(Kernel.Event.Failure) {
@@ -40,7 +45,7 @@
             return IO(capabilities: capabilities, runner: runner)
         }
 
-        public static func events() throws(Kernel.Event.Failure) -> IO<Basic.Capabilities> {
+        static func events() throws(Kernel.Event.Failure) -> IO<Basic.Capabilities> {
             events(on: try Kernel.Event.Actor.shared())
         }
     }

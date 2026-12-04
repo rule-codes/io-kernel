@@ -1,11 +1,16 @@
+import Buffer
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
-    public import IO_Kernel
-    public import Kernel_Completion
+    import IO_Kernel
+    import Kernel_Completion
 
     extension IO where Capabilities == Basic.Capabilities {
 
-        public static func completions(on actor: Kernel.Completion.Actor) -> IO<Basic.Capabilities> {
+        static func completions(on actor: Kernel.Completion.Actor) -> IO<Basic.Capabilities> {
             let capabilities = Basic.Capabilities(
                 read: { fd, buf throws(Basic.Error) -> Cardinal in
                     do throws(Kernel.Completion.Failure) {
@@ -41,7 +46,7 @@
             return IO(capabilities: capabilities, runner: runner)
         }
 
-        public static func completions() throws(Kernel::Kernel.Completion.Error) -> IO<Basic.Capabilities> {
+        static func completions() throws(Kernel::Kernel.Completion.Error) -> IO<Basic.Capabilities> {
             completions(on: try Kernel.Completion.Actor.shared())
         }
     }

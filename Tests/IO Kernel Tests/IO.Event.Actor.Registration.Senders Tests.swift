@@ -1,3 +1,8 @@
+import Buffer
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
     import Async_Channel
     import Testing

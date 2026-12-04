@@ -1,12 +1,16 @@
+import Buffer
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
-    public import IO_Kernel
-    @_spi(Syscall) public import Kernel
-    public import Span
+    import IO_Kernel
+    @_spi(Syscall) import Kernel
+    import Span
 
     extension Kernel.Event.Actor {
 
-        public func read(
+        func read(
             from fd: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
         ) async throws(Kernel.Event.Failure) -> Cardinal {
@@ -22,7 +26,7 @@
             }
         }
 
-        public func write(
+        func write(
             to fd: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
         ) async throws(Kernel.Event.Failure) -> Cardinal {
@@ -38,7 +42,7 @@
             }
         }
 
-        public func ready(
+        func ready(
             from fd: borrowing Kernel.Descriptor,
             interest: Kernel.Event.Interest
         ) async throws(Kernel.Event.Failure) {
@@ -46,7 +50,7 @@
             try await wait(for: registrationID, interest: interest)
         }
 
-        public func close(_ fd: consuming Kernel.Descriptor) async {
+        func close(_ fd: consuming Kernel.Descriptor) async {
             deregister(Kernel.Event.ID(descriptor: fd))
             do throws(Kernel.Close.Error) {
                 try Kernel.Close.close(consume fd)

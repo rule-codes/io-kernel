@@ -1,10 +1,14 @@
+import Buffer
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
-    public import IO_Kernel
+    import IO_Kernel
 
     extension Basic.Error {
 
-        @usableFromInline
         package init(_ failure: Kernel.Completion.Failure) {
             switch failure {
             case .cancelled:

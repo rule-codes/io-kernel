@@ -1,3 +1,7 @@
+import Buffer
+import Kernel
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
     import Testing

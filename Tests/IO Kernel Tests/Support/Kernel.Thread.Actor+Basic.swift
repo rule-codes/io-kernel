@@ -1,8 +1,14 @@
-public import Span
+import Buffer
+import IO_Kernel
+import Kernel
+import Memory
+import Span
+import Synchronization
+import Thread_Actor
 
 extension Kernel.Thread.Actor {
 
-    public func read(
+    func read(
         from descriptor: borrowing Kernel.Descriptor,
         into output: inout Span<Byte>.Output
     ) throws(Basic.Error) -> Cardinal {
@@ -13,7 +19,7 @@ extension Kernel.Thread.Actor {
         }
     }
 
-    public func write(
+    func write(
         to descriptor: borrowing Kernel.Descriptor,
         from bytes: Span<Byte>
     ) throws(Basic.Error) -> Cardinal {
@@ -24,7 +30,7 @@ extension Kernel.Thread.Actor {
         }
     }
 
-    public func close(_ descriptor: consuming Kernel.Descriptor) {
+    func close(_ descriptor: consuming Kernel.Descriptor) {
         do throws(Kernel.Close.Error) {
             try Kernel.Close.close(consume descriptor)
         } catch {
@@ -32,5 +38,5 @@ extension Kernel.Thread.Actor {
         }
     }
 
-    public var id: Kernel.Thread.ID { Kernel.Thread.ID.current }
+    var id: Kernel.Thread.ID { Kernel.Thread.ID.current }
 }

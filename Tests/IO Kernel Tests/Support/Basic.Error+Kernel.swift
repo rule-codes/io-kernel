@@ -1,8 +1,12 @@
+import Buffer
+import IO_Kernel
 import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 
 extension Basic.Error {
 
-    @usableFromInline
     package init(_ error: Kernel.IO.Read.Error) {
         let brokenPipe: Error::Error.Code
         #if os(Windows)
@@ -16,7 +20,6 @@ extension Basic.Error {
 
 extension Basic.Error {
 
-    @usableFromInline
     package init(_ error: Kernel.IO.Write.Error) {
         let brokenPipe: Error::Error.Code
         #if os(Windows)

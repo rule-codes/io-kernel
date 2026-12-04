@@ -105,7 +105,6 @@ let package = Package(
                 .target(name: "IO Kernel"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Completion", package: "kernel"),
-                .product(name: "Kernel Test Support", package: "kernel"),
                 .product(name: "IO Test Support", package: "io"),
                 .product(name: "Async Channel", package: "async"),
                 .product(name: "Thread Actor", package: "thread"),

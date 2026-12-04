@@ -1,13 +1,16 @@
+import Buffer
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
-    public import IO_Kernel
-    public import Kernel
+    import IO_Kernel
+    import Kernel
     import Memory
-    public import Span
+    import Span
 
     extension Kernel.Completion.Actor {
 
-        public func read(
+        func read(
             from fd: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
         ) async throws(Kernel.Completion.Failure) -> Cardinal {
@@ -41,7 +44,7 @@
             }
         }
 
-        public func write(
+        func write(
             to fd: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
         ) async throws(Kernel.Completion.Failure) -> Cardinal {
@@ -72,7 +75,7 @@
             }
         }
 
-        public func close(_ fd: consuming Kernel.Descriptor) async {
+        func close(_ fd: consuming Kernel.Descriptor) async {
             do throws(Kernel.Close.Error) {
                 try Kernel.Close.close(consume fd)
             } catch {
@@ -80,7 +83,7 @@
             }
         }
 
-        public func ready(
+        func ready(
             from fd: borrowing Kernel.Descriptor,
             interest: Kernel.Event.Interest
         ) async throws(Kernel.Completion.Failure) {

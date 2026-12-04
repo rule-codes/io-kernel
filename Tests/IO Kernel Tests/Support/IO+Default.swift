@@ -1,11 +1,17 @@
+import Buffer
+import IO_Kernel
 import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
+
 #if os(Linux)
     import Linux_Test_Support
 #endif
 
 extension IO where Capabilities == Basic.Capabilities {
 
-    public static func `default`() -> IO<Basic.Capabilities> {
+    static func `default`() -> IO<Basic.Capabilities> {
         #if os(Linux)
             if Linux.Kernel.IO.Uring.isSupported {
                 do throws(Kernel::Kernel.Completion.Error) {

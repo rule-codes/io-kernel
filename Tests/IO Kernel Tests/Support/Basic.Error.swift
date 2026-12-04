@@ -1,6 +1,12 @@
+import Buffer
+import IO_Kernel
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 extension Basic {
 
-    public enum Error: Swift.Error, Equatable {
+    enum Error: Swift.Error, Equatable {
 
         case brokenPipe
 

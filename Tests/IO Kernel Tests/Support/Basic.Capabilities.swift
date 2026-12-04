@@ -1,30 +1,36 @@
-public import Span
+import Buffer
+import IO_Kernel
+import Kernel
+import Memory
+import Span
+import Synchronization
+import Thread_Actor
 
 extension Basic {
 
-    public struct Capabilities: Sendable {
+    struct Capabilities: Sendable {
 
-        public let read:
+        let read:
             @Sendable (
                 borrowing Kernel.Descriptor,
                 inout Span<Byte>.Output
             ) async throws(Basic.Error) -> Cardinal
 
-        public let write:
+        let write:
             @Sendable (
                 borrowing Kernel.Descriptor,
                 Span<Byte>
             ) async throws(Basic.Error) -> Cardinal
 
-        public let close: @Sendable (consuming Kernel.Descriptor) async -> Void
+        let close: @Sendable (consuming Kernel.Descriptor) async -> Void
 
-        public let ready:
+        let ready:
             @Sendable (
                 borrowing Kernel.Descriptor,
                 Kernel.Event.Interest
             ) async throws(Basic.Error) -> Void
 
-        public init(
+        init(
             read:
                 @Sendable @escaping (
                     borrowing Kernel.Descriptor,

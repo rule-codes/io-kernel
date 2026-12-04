@@ -1,6 +1,11 @@
+import Buffer
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
 
-    @_spi(Syscall) public import Kernel_Completion
+    @_spi(Syscall) import Kernel_Completion
     import IO_Kernel
     import Synchronizer_Blocking
     #if os(Linux)
@@ -10,7 +15,7 @@
     extension IO where Capabilities == Basic.Capabilities {
 
         /// Completions where the kernel has io_uring, readiness events elsewhere.
-        public static func preferred() throws(Basic.Error) -> IO<Basic.Capabilities> {
+        static func preferred() throws(Basic.Error) -> IO<Basic.Capabilities> {
             #if os(Linux)
                 if Linux.Kernel.IO.Uring.isSupported {
                     do throws(Kernel::Kernel.Completion.Error) {
@@ -30,7 +35,7 @@
 
     extension Kernel::Kernel.Completion {
 
-        public final class Fake: @unchecked Sendable {
+        final class Fake: @unchecked Sendable {
 
             private let sync: Synchronizer.Blocking<1> = .init()
 
@@ -43,28 +48,28 @@
             private var _started: Bool = true
             private var _submitFailure: Kernel::Kernel.Completion.Error? = nil
 
-            public init() {}
+            init() {}
         }
     }
 
     extension Kernel::Kernel.Completion.Fake {
 
-        public func hold() {
+        func hold() {
             sync.synchronize { _started = false }
         }
 
-        public func start() {
+        func start() {
             sync.synchronize { _started = true }
             sync.broadcast()
         }
 
-        public var reply: (@Sendable (Kernel::Kernel.Completion.Submission) -> Kernel::Kernel.Completion.Event?)?
+        var reply: (@Sendable (Kernel::Kernel.Completion.Submission) -> Kernel::Kernel.Completion.Event?)?
         {
             get { sync.synchronize { _reply } }
             set { sync.synchronize { _reply = newValue } }
         }
 
-        public var response: (@Sendable (Kernel::Kernel.Completion.Submission) -> [Kernel::Kernel.Completion.Event])?
+        var response: (@Sendable (Kernel::Kernel.Completion.Submission) -> [Kernel::Kernel.Completion.Event])?
         {
             get { sync.synchronize { _response } }
             set { sync.synchronize { _response = newValue } }
@@ -75,19 +80,19 @@
             sync.synchronize { _submitFailure = error }
         }
 
-        public var submissions: [Kernel::Kernel.Completion.Submission] {
+        var submissions: [Kernel::Kernel.Completion.Submission] {
             sync.synchronize { _submissions }
         }
 
-        public var flushes: Int {
+        var flushes: Int {
             sync.synchronize { _flushes }
         }
 
-        public var isClosed: Bool {
+        var isClosed: Bool {
             sync.synchronize { _isClosed }
         }
 
-        public func wait(
+        func wait(
             for count: Kernel::Kernel.Completion.Submission.Count,
             timeout: Duration = .seconds(5)
         ) -> Bool {
@@ -102,7 +107,7 @@
             return true
         }
 
-        public func closed(
+        func closed(
             timeout: Duration = .seconds(5)
         ) -> Bool {
             let deadline = ContinuousClock.now.advanced(by: timeout)
@@ -174,7 +179,7 @@
 
     extension Kernel::Kernel.Completion {
 
-        public static func fake(_ backend: Fake) -> Self {
+        static func fake(_ backend: Fake) -> Self {
             let driver = Self.Driver(
                 submit: { submission, _ throws(Kernel::Kernel.Completion.Error) in
                     try backend.recordSubmission(submission)
@@ -201,7 +206,7 @@
 
     extension Kernel.Completion.Actor {
 
-        public static func fake(
+        static func fake(
             maxCompletionsPerPoll: Kernel::Kernel.Completion.Event.Count = 256
         ) -> (Kernel.Completion.Actor, Kernel::Kernel.Completion.Fake) {
             let backend = Kernel::Kernel.Completion.Fake()

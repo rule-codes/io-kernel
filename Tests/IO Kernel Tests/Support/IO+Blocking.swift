@@ -1,12 +1,18 @@
-public import Thread_Executor
+import Buffer
+import IO_Kernel
+import Kernel
+import Memory
+import Synchronization
+import Thread_Actor
+import Thread_Executor
 
 extension IO where Capabilities == Basic.Capabilities {
 
-    public static func blocking() -> IO<Basic.Capabilities> {
+    static func blocking() -> IO<Basic.Capabilities> {
         blocking(on: Basic._sharedBlockingExecutors.next())
     }
 
-    public static func blocking(on executor: Kernel::Kernel.Thread.Executor) -> IO<Basic.Capabilities> {
+    static func blocking(on executor: Kernel::Kernel.Thread.Executor) -> IO<Basic.Capabilities> {
         let actor = Kernel::Kernel.Thread.Actor(executor: executor)
         let capabilities = Basic.Capabilities(
             read: { fd, buf throws(Basic.Error) -> Cardinal in
@@ -34,6 +40,5 @@ extension IO where Capabilities == Basic.Capabilities {
 
 extension Basic {
 
-    @usableFromInline
     internal static let _sharedBlockingExecutors: Kernel::Kernel.Thread.Executor.Sharded = .init()
 }

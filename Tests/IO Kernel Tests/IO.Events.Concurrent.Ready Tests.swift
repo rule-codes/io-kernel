@@ -1,3 +1,6 @@
+import Buffer
+import Synchronization
+import Thread_Actor
 #if !os(Windows)
     @_spi(Syscall) import Kernel
     import Memory
