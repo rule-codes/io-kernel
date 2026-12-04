@@ -2,7 +2,7 @@
     import Kernel
     import Testing
 
-    @testable import IO_Kernel_Events
+    @testable import IO_Kernel
 
     extension Kernel.Event.Actor.Recovery {
         @Suite

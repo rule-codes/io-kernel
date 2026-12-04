@@ -1,4 +1,3 @@
-import IO_Kernel_Test_Support
 @_spi(Syscall) import Kernel
 import Memory
 import Span

@@ -1,9 +1,8 @@
 #if !os(Windows)
-    import IO_Kernel_Test_Support
     @_spi(Syscall) @_spi(Internal) import Kernel
     import Synchronization
 
-    @_spi(Syscall) @testable import IO_Kernel_Events
+    @_spi(Syscall) @testable import IO_Kernel
 
     extension Kernel.Event {
 

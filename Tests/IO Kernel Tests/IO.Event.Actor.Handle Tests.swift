@@ -1,10 +1,9 @@
 #if !os(Windows)
     import Thread_Executor
-    import IO_Kernel_Test_Support
     import Kernel
     import Testing
 
-    @testable import IO_Kernel_Events
+    @testable import IO_Kernel
 
     extension Kernel.Event.Actor.Handle {
         @Suite

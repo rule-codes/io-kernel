@@ -1,6 +1,6 @@
 #if !os(Windows)
 
-    public import IO_Kernel_Completions
+    public import IO_Kernel
 
     extension Basic.Error {
 

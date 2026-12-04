@@ -4,7 +4,7 @@
     import Kernel_Completion
     import Testing
 
-    @testable import IO_Kernel_Completions
+    @testable import IO_Kernel
 
     extension Kernel.Completion.Actor.Handle {
         @Suite

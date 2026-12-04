@@ -1,5 +1,5 @@
 #if !os(Windows)
-    import IO_Kernel_Events
+    import IO_Kernel
     import Testing
 
     extension Kernel.Event {

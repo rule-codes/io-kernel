@@ -1,8 +1,7 @@
 #if !os(Windows)
 
     @_spi(Syscall) public import Kernel_Completion
-    public import IO_Kernel_Test_Support
-    import IO_Kernel_Events
+    import IO_Kernel
     import Synchronizer_Blocking
     #if os(Linux)
         import Linux_Test_Support

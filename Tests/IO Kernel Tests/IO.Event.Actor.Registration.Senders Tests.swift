@@ -2,7 +2,7 @@
     import Async_Channel
     import Testing
 
-    @_spi(Syscall) @testable import IO_Kernel_Events
+    @_spi(Syscall) @testable import IO_Kernel
 
     extension Kernel.Event.Actor.Registration.Senders {
         @Suite

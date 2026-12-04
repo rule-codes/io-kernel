@@ -1,11 +1,10 @@
 #if !os(Windows)
-    import IO_Kernel_Test_Support
     @_spi(Syscall) import Kernel
     import Memory
     import Span
     import Testing
 
-    @testable import IO_Kernel_Events
+    @testable import IO_Kernel
 
     extension Kernel.Event.Actor {
         @Suite(

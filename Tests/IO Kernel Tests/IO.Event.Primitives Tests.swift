@@ -1,6 +1,5 @@
 #if !os(Windows)
-    import IO_Kernel_Events
-    import IO_Kernel_Test_Support
+    import IO_Kernel
     import Kernel
     import Testing
 

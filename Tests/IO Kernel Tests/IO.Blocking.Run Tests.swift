@@ -1,4 +1,3 @@
-import IO_Kernel_Test_Support
 import Memory
 import Span
 import Testing

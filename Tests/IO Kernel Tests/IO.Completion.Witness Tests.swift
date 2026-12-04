@@ -1,7 +1,6 @@
 #if !os(Windows)
 
     import Testing
-    import IO_Kernel_Completions_Test_Support
     @_spi(Syscall) import Kernel
     import Memory
     import Span
