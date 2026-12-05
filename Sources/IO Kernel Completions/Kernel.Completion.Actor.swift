@@ -5,11 +5,10 @@
     import Synchronization
     import Memory
     import Dictionary
-    import Hash_Indexed_Primitive
+    import Hash_Table_Indexed
     import Buffer
     import Buffer_Linear
     import Storage
-    import Memory_Allocator
 
     extension Kernel.Completion {
 

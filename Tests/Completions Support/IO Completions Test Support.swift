@@ -90,7 +90,7 @@
 
         public func wait(
             for count: Kernel::Kernel.Completion.Submission.Count,
-            timeout: Duration = .seconds(5)
+            timeout: Swift.Duration = .seconds(5)
         ) -> Bool {
             let deadline = ContinuousClock.now.advanced(by: timeout)
             sync.lock()
@@ -104,7 +104,7 @@
         }
 
         public func closed(
-            timeout: Duration = .seconds(5)
+            timeout: Swift.Duration = .seconds(5)
         ) -> Bool {
             let deadline = ContinuousClock.now.advanced(by: timeout)
             sync.lock()
