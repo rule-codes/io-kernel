@@ -1,6 +1,6 @@
 # io-kernel
 
-Use this package to drive file-descriptor I/O asynchronously from the kernel's own event mechanism on every platform except Windows. Start from `Kernel.Event.Actor` when you want readiness (the kernel says a descriptor can be read or written and you make the syscall yourself), or from `Kernel.Completion.Actor` when you want completion (the kernel performs the operation and reports its result). The `IO` witness itself comes from swift-io and the syscalls from swift-kernel; this package only connects the two. `IO Kernel Test Support` builds byte-level `IO` witnesses on both actors and on a blocking thread, and `IO Kernel Completions Test Support` adds `Kernel.Completion.Fake`, which scripts the completions a submission receives.
+Use this package to drive file-descriptor I/O asynchronously from the kernel's own event mechanism on every platform except Windows. Start from `Kernel.Event.Actor` when you want readiness (the kernel says a descriptor can be read or written and you make the syscall yourself), or from `Kernel.Completion.Actor` when you want completion (the kernel performs the operation and reports its result). The `IO` witness itself comes from swift-io and the syscalls from swift-kernel; this package only connects the two. Its one product, `IO Kernel`, holds both actors. The tests build byte-level `IO` witnesses on both actors and on a blocking thread, and `Kernel.Completion.Fake`, which scripts the completions a submission receives; these helpers are part of the test target, not a product.
 
 ## Laws
 
@@ -19,6 +19,6 @@ Use this package to drive file-descriptor I/O asynchronously from the kernel's o
 - If the kernel rejects a `Kernel.Completion.Actor` submission, the call throws `.kernel` with the kernel's error. If it rejects the `.cancel(target:)` submitted for a cancelled call, that call throws `.kernel` with that error instead of `.cancelled`.
 - A completion whose token `Kernel.Completion.Actor` does not hold is dropped. A poll error is ignored and polling continues.
 - A `Kernel.Completion.Entry` must be resolved exactly once, with `resolve(with:)` or `resolveAsCancelled()`. Dropping it unresolved resumes its waiter with no event and then stops the process with a precondition failure.
-- In `IO Kernel Test Support`, `IO.default()` picks completions on Linux when io_uring is supported and the shared completion actor starts, otherwise events when the shared event actor starts, otherwise `IO.blocking()`.
-- The `IO Kernel Test Support` witnesses map `EPIPE` and closed read or write sides to `Basic.Error.brokenPipe`, an invalid descriptor to `EBADF`, and a completion kernel error to `EIO`.
+- In the tests, `IO.default()` picks completions on Linux when io_uring is supported and the shared completion actor starts, otherwise events when the shared event actor starts, otherwise `IO.blocking()`.
+- The tests' witnesses map `EPIPE` and closed read or write sides to `Basic.Error.brokenPipe`, an invalid descriptor to `EBADF`, and a completion kernel error to `EIO`.
 - `IO.blocking()` does nothing on `ready`, and none of the witnesses' runners do anything on `shutdown`.

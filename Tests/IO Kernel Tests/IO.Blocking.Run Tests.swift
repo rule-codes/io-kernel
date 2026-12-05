@@ -1,7 +1,11 @@
-import IO_Kernel_Test_Support
+import Buffer
+import IO_Kernel
+import Kernel
 import Memory
 import Span
+import Synchronization
 import Testing
+import Thread_Actor
 
 enum `IO.Blocking.Run Tests` {}
 

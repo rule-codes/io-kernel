@@ -1,10 +1,12 @@
-import Thread_Executor
-import IO_Kernel_Test_Support
+import Buffer
+import IO_Kernel
 import Kernel
 import Memory
 import Span
 import Synchronization
 import Testing
+import Thread_Actor
+import Thread_Executor
 
 extension Basic {
     fileprivate enum BindingTest {
