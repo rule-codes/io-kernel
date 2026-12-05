@@ -27,7 +27,7 @@
                 let handle = Handle()
                 self.completion = unsafe Kernel.Thread.Executor.Completion(
                     kernel: consume kernel,
-                    maxCompletionsPerPoll: Int(clamping: maxCompletionsPerPoll),
+                    maxCompletionsPerPoll: maxCompletionsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
                 handle.bind(self)
@@ -40,7 +40,7 @@
                 let handle = Handle()
                 self.completion = unsafe Kernel.Thread.Executor.Completion(
                     kernel: consume kernel,
-                    maxCompletionsPerPoll: Int(clamping: maxCompletionsPerPoll),
+                    maxCompletionsPerPoll: maxCompletionsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
                 handle.bind(self)
@@ -125,7 +125,7 @@
 
         fileprivate func dispatch(_ events: UnsafeBufferPointer<Kernel.Completion.Event>) {
             for unsafe event in unsafe events {
-                if let entry = entries.removeValue(forKey: event.token) {
+                if let entry = entries.remove(forKey: event.token) {
                     if entry.flag.isSet && !event.result.isSuccess {
                         entry.cancel()
                     } else {
@@ -141,7 +141,7 @@
                 remainingIDs.append(id)
             }
             for id in remainingIDs {
-                if let entry = entries.removeValue(forKey: id) {
+                if let entry = entries.remove(forKey: id) {
                     entry.cancel()
                 }
             }

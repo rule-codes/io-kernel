@@ -28,8 +28,8 @@ import Thread_Actor
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
-            try Kernel.File.Control.setNonBlocking(pipe.read)
-            try Kernel.File.Control.setNonBlocking(pipe.write)
+            try Kernel.File.Control.set(pipe.read, blocking: .disabled)
+            try Kernel.File.Control.set(pipe.write, blocking: .disabled)
 
             let one = UnsafeMutableRawBufferPointer.allocate(byteCount: 1, alignment: 1)
             defer { unsafe one.deallocate() }
@@ -56,8 +56,8 @@ import Thread_Actor
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
-            try Kernel.File.Control.setNonBlocking(pipe.read)
-            try Kernel.File.Control.setNonBlocking(pipe.write)
+            try Kernel.File.Control.set(pipe.read, blocking: .disabled)
+            try Kernel.File.Control.set(pipe.write, blocking: .disabled)
 
             let one = UnsafeMutableRawBufferPointer.allocate(byteCount: 1, alignment: 1)
             defer { unsafe one.deallocate() }

@@ -1,26 +1,26 @@
 import Kernel_Completion
 
-extension Kernel.Completion {
+extension POSIX.Kernel.Completion {
 
     public struct Entry: ~Copyable {
 
-        public let id: Kernel.Completion.Token
+        public let id: POSIX.Kernel.Completion.Token
 
-        public let opcode: Kernel.Completion.Submission.Opcode
+        public let opcode: POSIX.Kernel.Completion.Submission.Opcode
 
         @usableFromInline
-        var descriptor: Kernel.Descriptor?
+        var descriptor: POSIX.Kernel.Descriptor?
 
-        public let flag: Kernel.Completion.Cancellation
+        public let flag: POSIX.Kernel.Completion.Cancellation
 
-        var _continuation: CheckedContinuation<Kernel.Completion.Event?, Never>?
+        var _continuation: CheckedContinuation<POSIX.Kernel.Completion.Event?, Never>?
 
         public init(
-            id: Kernel.Completion.Token,
-            opcode: Kernel.Completion.Submission.Opcode,
-            descriptor: consuming Kernel.Descriptor?,
-            flag: Kernel.Completion.Cancellation,
-            continuation: CheckedContinuation<Kernel.Completion.Event?, Never>
+            id: POSIX.Kernel.Completion.Token,
+            opcode: POSIX.Kernel.Completion.Submission.Opcode,
+            descriptor: consuming POSIX.Kernel.Descriptor?,
+            flag: POSIX.Kernel.Completion.Cancellation,
+            continuation: CheckedContinuation<POSIX.Kernel.Completion.Event?, Never>
         ) {
             self.id = id
             self.opcode = opcode
@@ -38,9 +38,9 @@ extension Kernel.Completion {
     }
 }
 
-extension Kernel.Completion.Entry {
+extension POSIX.Kernel.Completion.Entry {
 
-    public consuming func resolve(with event: Kernel.Completion.Event) {
+    public consuming func resolve(with event: POSIX.Kernel.Completion.Event) {
         guard let continuation = _continuation else {
             preconditionFailure("Completion.Entry holds its continuation until it is resolved")
         }

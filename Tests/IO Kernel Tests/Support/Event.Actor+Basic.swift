@@ -51,7 +51,7 @@ import Thread_Actor
         }
 
         func close(_ fd: consuming Kernel.Descriptor) async {
-            deregister(Kernel.Event.ID(descriptor: fd))
+            deregister(Kernel.Event.ID.descriptor(fd))
             do throws(Kernel.Close.Error) {
                 try Kernel.Close.close(consume fd)
             } catch {}

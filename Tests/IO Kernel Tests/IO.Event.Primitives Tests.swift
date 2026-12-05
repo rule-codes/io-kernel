@@ -47,7 +47,7 @@ import Thread_Actor
 
                 #expect(flags.contains(.error))
                 #expect(flags.contains(.hangup))
-                #expect(!flags.contains(.readHangup))
+                #expect(!flags.contains(.hangup(.read)))
             }
 
             @Test

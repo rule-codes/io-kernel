@@ -1,20 +1,20 @@
 #if !os(Windows)
     import Async_Channel
 
-    extension Kernel.Event.Actor.Registration {
+    extension POSIX.Kernel.Event.Actor.Registration {
 
         struct Senders {
-            var read: [Async.Channel<Kernel.Event>.Unbounded.Sender] = []
-            var write: [Async.Channel<Kernel.Event>.Unbounded.Sender] = []
-            var priority: [Async.Channel<Kernel.Event>.Unbounded.Sender] = []
+            var read: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
+            var write: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
+            var priority: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
         }
     }
 
-    extension Kernel.Event.Actor.Registration.Senders {
+    extension POSIX.Kernel.Event.Actor.Registration.Senders {
 
         mutating func append(
-            _ sender: Async.Channel<Kernel.Event>.Unbounded.Sender,
-            for interest: Kernel.Event.Interest
+            _ sender: Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender,
+            for interest: POSIX.Kernel.Event.Interest
         ) {
             if interest.contains(.read) {
                 read.append(sender)
@@ -26,11 +26,11 @@
         }
     }
 
-    extension Kernel.Event.Actor.Registration.Senders {
+    extension POSIX.Kernel.Event.Actor.Registration.Senders {
 
         mutating func remove(
-            _ sender: Async.Channel<Kernel.Event>.Unbounded.Sender,
-            for interest: Kernel.Event.Interest
+            _ sender: Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender,
+            for interest: POSIX.Kernel.Event.Interest
         ) {
             if interest.contains(.read) {
                 if let index = read.firstIndex(of: sender) {
@@ -48,14 +48,14 @@
         }
     }
 
-    extension Kernel.Event.Actor.Registration.Senders {
+    extension POSIX.Kernel.Event.Actor.Registration.Senders {
 
         mutating func drain(
-            event: Kernel.Event,
-            for interest: Kernel.Event.Interest
+            event: POSIX.Kernel.Event,
+            for interest: POSIX.Kernel.Event.Interest
         ) {
             guard event.interest.contains(interest) else { return }
-            let directed = Kernel.Event(
+            let directed = POSIX.Kernel.Event(
                 id: event.id,
                 interest: interest,
                 flags: event.flags
@@ -94,7 +94,7 @@
         }
     }
 
-    extension Kernel.Event.Actor.Registration.Senders {
+    extension POSIX.Kernel.Event.Actor.Registration.Senders {
 
         func closeAll() {
             for sender in read { sender.close() }

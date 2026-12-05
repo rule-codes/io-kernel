@@ -21,7 +21,7 @@ import Thread_Actor
                 @Test func `pipe read/write round-trip`() async throws {
                     let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
-                    try Kernel.File.Control.setNonBlocking(pipe.read)
+                    try Kernel.File.Control.set(pipe.read, blocking: .disabled)
 
                     let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF, 0xCA, 0xFE, 0xBA, 0xBE]
 
@@ -53,7 +53,7 @@ import Thread_Actor
                 @Test func `ready fires on pre-filled pipe`() async throws {
                     let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
-                    try Kernel.File.Control.setNonBlocking(pipe.read)
+                    try Kernel.File.Control.set(pipe.read, blocking: .disabled)
 
                     let oneByte = UnsafeMutableRawBufferPointer.allocate(
                         byteCount: 1,
@@ -80,7 +80,7 @@ import Thread_Actor
                 @Test func `ready is single-shot across calls`() async throws {
                     let io = try IO.preferred()
                     let pipe = try Kernel.Pipe.pipe()
-                    try Kernel.File.Control.setNonBlocking(pipe.read)
+                    try Kernel.File.Control.set(pipe.read, blocking: .disabled)
 
                     let oneByte = UnsafeMutableRawBufferPointer.allocate(
                         byteCount: 1,

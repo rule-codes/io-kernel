@@ -7,9 +7,9 @@ import Thread_Actor
 
     @_spi(Syscall) import Kernel_Completion
     import IO_Kernel
-    import Synchronizer_Blocking
+    import Synchronizer
     #if os(Linux)
-        import Linux_Test_Support
+        import Linux
     #endif
 
     extension IO where Capabilities == Basic.Capabilities {
@@ -148,7 +148,7 @@ import Thread_Actor
         ) -> Kernel::Kernel.Completion.Event.Count {
             sync.lock()
             while !_started && !_isClosed {
-                sync.wait(condition: 0)
+                sync.wait(condition: Ordinal(UInt(0)))
             }
             let events = _completions
             _completions.removeAll()

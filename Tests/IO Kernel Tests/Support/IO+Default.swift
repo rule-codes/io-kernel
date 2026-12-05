@@ -6,7 +6,7 @@ import Synchronization
 import Thread_Actor
 
 #if os(Linux)
-    import Linux_Test_Support
+    import Linux
 #endif
 
 extension IO where Capabilities == Basic.Capabilities {

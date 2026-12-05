@@ -28,7 +28,7 @@ private struct `Default Tests` {
         let pipe = try Kernel.Pipe.pipe()
 
         #if !os(Windows)
-            try Kernel.File.Control.setNonBlocking(pipe.read)
+            try Kernel.File.Control.set(pipe.read, blocking: .disabled)
         #endif
 
         let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF]

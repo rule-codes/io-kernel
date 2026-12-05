@@ -26,7 +26,7 @@ import Thread_Actor
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
-            try Kernel.File.Control.setNonBlocking(pipe.read)
+            try Kernel.File.Control.set(pipe.read, blocking: .disabled)
 
             let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF]
 
@@ -62,8 +62,8 @@ import Thread_Actor
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
-            try Kernel.File.Control.setNonBlocking(pipe.read)
-            try Kernel.File.Control.setNonBlocking(pipe.write)
+            try Kernel.File.Control.set(pipe.read, blocking: .disabled)
+            try Kernel.File.Control.set(pipe.write, blocking: .disabled)
 
             try await io.ready(from: pipe.write, interest: .write)
         }
@@ -74,8 +74,8 @@ import Thread_Actor
             let io = IO.events(on: actor)
 
             let pipe = try Kernel.Pipe.pipe()
-            try Kernel.File.Control.setNonBlocking(pipe.read)
-            try Kernel.File.Control.setNonBlocking(pipe.write)
+            try Kernel.File.Control.set(pipe.read, blocking: .disabled)
+            try Kernel.File.Control.set(pipe.write, blocking: .disabled)
 
             try await io.ready(from: pipe.write, interest: .write)
 

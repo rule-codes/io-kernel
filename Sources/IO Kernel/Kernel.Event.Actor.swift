@@ -28,7 +28,7 @@
                 let handle = Handle()
                 self.polling = unsafe Kernel.Thread.Executor.Polling(
                     source: consume source,
-                    maxEventsPerPoll: Int(clamping: maxEventsPerPoll),
+                    maxEventsPerPoll: maxEventsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
                 handle.bind(self)
@@ -41,7 +41,7 @@
                 let handle = Handle()
                 self.polling = unsafe Kernel.Thread.Executor.Polling(
                     source: consume source,
-                    maxEventsPerPoll: Int(clamping: maxEventsPerPoll),
+                    maxEventsPerPoll: maxEventsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
                 )
                 handle.bind(self)
@@ -161,7 +161,7 @@
         ) throws(Kernel.Event.Failure) -> Kernel.Event.ID {
 
             guard state == .running else { throw .left(.shutdown) }
-            let descriptorID = Kernel.Event.ID(descriptor: fd)
+            let descriptorID = Kernel.Event.ID.descriptor(fd)
             if let existingID = registeredIDs[descriptorID] {
                 return existingID
             }

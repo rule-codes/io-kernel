@@ -108,13 +108,13 @@ let package = Package(
                 .product(name: "Async Channel", package: "async"),
                 .product(name: "Thread Actor", package: "thread"),
                 .product(name: "Thread Executor", package: "thread"),
-                .product(name: "Synchronizer Blocking", package: "synchronizer"),
+                .product(name: "Synchronizer", package: "synchronizer"),
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Test Support", package: "memory"),
                 .product(name: "Span", package: "span"),
                 .product(
-                    name: "Linux Test Support",
+                    name: "Linux",
                     package: "linux",
                     condition: .when(platforms: [.linux])
                 ),

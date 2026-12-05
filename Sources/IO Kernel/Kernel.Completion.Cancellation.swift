@@ -1,6 +1,6 @@
 import Synchronization
 
-extension Kernel.Completion {
+extension POSIX.Kernel.Completion {
 
     public final class Cancellation: Sendable {
         private let _value = Atomic<Bool>(false)
@@ -11,7 +11,7 @@ extension Kernel.Completion {
     }
 }
 
-extension Kernel.Completion.Cancellation {
+extension POSIX.Kernel.Completion.Cancellation {
 
     public func set() {
         _value.store(true, ordering: .releasing)

@@ -1,6 +1,6 @@
 #if !os(Windows)
 
-    extension Kernel.Completion {
+    extension POSIX.Kernel.Completion {
 
         public enum Failure: Swift.Error, Equatable {
 
@@ -12,13 +12,13 @@
 
             case platform(Error::Error.Code)
 
-            case kernel(Kernel.Completion.Error)
+            case kernel(POSIX.Kernel.Completion.Error)
         }
     }
 
-    extension Kernel.Completion.Failure {
+    extension POSIX.Kernel.Completion.Failure {
 
-        public init(_ error: Kernel.Descriptor.Duplicate.Error) {
+        public init(_ error: POSIX.Kernel.Descriptor.Duplicate.Error) {
             switch error {
             case .handle: self = .invalidDescriptor
             case .tooManyOpen: self = .tooManyOpen

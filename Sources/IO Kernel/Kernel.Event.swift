@@ -2,9 +2,9 @@
     public import Either
     public import Async_Lifecycle
 
-    extension Kernel.Event {
+    extension POSIX.Kernel.Event {
 
-        public typealias Failure = Either<Async.Lifecycle.Error, Kernel.Event.Error>
+        public typealias Failure = Either<Async.Lifecycle.Error, POSIX.Kernel.Event.Error>
     }
 
 #endif

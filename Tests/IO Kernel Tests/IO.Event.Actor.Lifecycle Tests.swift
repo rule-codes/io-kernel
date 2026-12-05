@@ -173,7 +173,7 @@ import Thread_Actor
                     try await Task.sleep(for: .milliseconds(1))
                 }
 
-                await actor.deregister(Kernel.Event.ID(descriptor: pipe.read))
+                await actor.deregister(Kernel.Event.ID.descriptor(pipe.read))
                 let failure = await waiter.value
 
                 #expect(failure == .right(.deregistered))
