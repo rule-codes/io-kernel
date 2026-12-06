@@ -20,7 +20,7 @@ import Thread
 
         @Test
         func `a tick before the actor is bound goes on`() {
-            let outcome = unsafe Kernel.Thread.Executor.Completion.Outcome(
+            let outcome = unsafe Thread.Executor.Completion.Outcome(
                 actorHandle: Kernel.Completion.Actor.Handle(),
                 wait: { () throws(Kernel.Completion.Error) in unsafe UnsafeBufferPointer(start: nil, count: 0) }
             )

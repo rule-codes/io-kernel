@@ -89,10 +89,10 @@ extension OrderCounter {
 }
 
 private func makeProbedIO(
-    on executor: Kernel.Thread.Executor,
+    on executor: Thread.Executor,
     recorder: ThreadRecorder
 ) -> IO<Basic.Capabilities> {
-    let actor = Kernel.Thread.Actor(executor: executor)
+    let actor = Thread.Actor(executor: executor)
     let capabilities = Basic.Capabilities(
         read: { fd, buf throws(Basic.Error) -> Cardinal in
             let id = await actor.id
@@ -121,7 +121,7 @@ private func makeProbedIO(
 extension Basic.BindingTest.`Shared Executor` {
     @Test
     func `two IOs on the same executor — both ops land on the SAME OS thread`() async throws {
-        let executor = Kernel.Thread.Executor()
+        let executor = Thread.Executor()
         defer { executor.shutdown() }
 
         let recorder = ThreadRecorder()
@@ -150,9 +150,9 @@ extension Basic.BindingTest.`Shared Executor` {
     @Test
     func `two IOs on DIFFERENT executors land on DIFFERENT OS threads (control)`() async throws {
 
-        let executorA = Kernel.Thread.Executor()
+        let executorA = Thread.Executor()
         defer { executorA.shutdown() }
-        let executorB = Kernel.Thread.Executor()
+        let executorB = Thread.Executor()
         defer { executorB.shutdown() }
 
         let recorder = ThreadRecorder()
@@ -185,10 +185,10 @@ extension Basic.BindingTest.`Shared Executor` {
 }
 
 private actor SharedExecutorApp {
-    let executor: Kernel.Thread.Executor
+    let executor: Thread.Executor
     let io: IO<Basic.Capabilities>
 
-    init(executor: Kernel.Thread.Executor) {
+    init(executor: Thread.Executor) {
         self.executor = executor
         self.io = IO.blocking(on: executor)
     }
@@ -219,7 +219,7 @@ extension SharedExecutorApp {
 extension Basic.BindingTest.`Zero Hop` {
     @Test
     func `actor sharing IO's executor lands on the SAME OS thread as a probe IO`() async throws {
-        let executor = Kernel.Thread.Executor()
+        let executor = Thread.Executor()
         defer { executor.shutdown() }
 
         let recorder = ThreadRecorder()

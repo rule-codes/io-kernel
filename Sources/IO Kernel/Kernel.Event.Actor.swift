@@ -8,7 +8,7 @@
 
         public actor Actor {
 
-            nonisolated private let polling: Kernel.Thread.Executor.Polling
+            nonisolated private let polling: Thread.Executor.Polling
 
             var state: State = .running
 
@@ -26,7 +26,7 @@
                     throw .right(Kernel.Event.Error(error))
                 }
                 let handle = Handle()
-                self.polling = unsafe Kernel.Thread.Executor.Polling(
+                self.polling = unsafe Thread.Executor.Polling(
                     source: consume source,
                     maxEventsPerPoll: maxEventsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
@@ -39,7 +39,7 @@
                 maxEventsPerPoll: Kernel.Event.Count = 256
             ) {
                 let handle = Handle()
-                self.polling = unsafe Kernel.Thread.Executor.Polling(
+                self.polling = unsafe Thread.Executor.Polling(
                     source: consume source,
                     maxEventsPerPoll: maxEventsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
@@ -56,7 +56,7 @@
         }
     }
 
-    extension Kernel.Thread.Executor.Polling.Outcome {
+    extension Thread.Executor.Polling.Outcome {
 
         init(
             actorHandle: Kernel.Event.Actor.Handle,

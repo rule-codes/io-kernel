@@ -14,7 +14,7 @@
 
         public actor Actor {
 
-            nonisolated private let completion: Kernel.Thread.Executor.Completion
+            nonisolated private let completion: Thread.Executor.Completion
 
             private var entries: Registry = Registry()
 
@@ -25,7 +25,7 @@
             ) throws(Kernel.Completion.Error) {
                 let kernel: Kernel.Completion = try Kernel.Completion.platform()
                 let handle = Handle()
-                self.completion = unsafe Kernel.Thread.Executor.Completion(
+                self.completion = unsafe Thread.Executor.Completion(
                     kernel: consume kernel,
                     maxCompletionsPerPoll: maxCompletionsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
@@ -38,7 +38,7 @@
                 maxCompletionsPerPoll: Kernel.Completion.Event.Count = 256
             ) {
                 let handle = Handle()
-                self.completion = unsafe Kernel.Thread.Executor.Completion(
+                self.completion = unsafe Thread.Executor.Completion(
                     kernel: consume kernel,
                     maxCompletionsPerPoll: maxCompletionsPerPoll.underlying,
                     tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
@@ -60,7 +60,7 @@
         >
     }
 
-    extension Kernel.Thread.Executor.Completion.Outcome {
+    extension Thread.Executor.Completion.Outcome {
 
         init(
             actorHandle: Kernel.Completion.Actor.Handle,

@@ -17,7 +17,7 @@ import Thread
             let registrationID: Kernel.Event.ID = try register(fd)
             while true {
                 do throws(Kernel.IO.Read.Error) {
-                    return Cardinal(UInt(try Kernel.IO.Read.read(fd, into: &output)))
+                    return try Kernel.IO.Read.read(fd, into: &output)
                 } catch .blocking(.wouldBlock) {
                     try await wait(for: registrationID, interest: .read)
                 } catch {
@@ -33,7 +33,7 @@ import Thread
             let registrationID: Kernel.Event.ID = try register(fd)
             while true {
                 do throws(Kernel.IO.Write.Error) {
-                    return Cardinal(UInt(try Kernel.IO.Write.write(fd, from: bytes)))
+                    return try Kernel.IO.Write.write(fd, from: bytes)
                 } catch .blocking(.wouldBlock) {
                     try await wait(for: registrationID, interest: .write)
                 } catch {
