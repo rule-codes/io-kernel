@@ -5,8 +5,7 @@ import Memory
 import Span
 import Synchronization
 import Testing
-import Thread_Actor
-import Thread_Executor
+import Thread
 
 extension Basic {
     fileprivate enum BindingTest {

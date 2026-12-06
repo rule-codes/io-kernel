@@ -4,7 +4,7 @@ import Kernel
 import Memory
 import Span
 import Synchronization
-import Thread_Actor
+import Thread
 
 extension IO where Capabilities == Basic.Capabilities {
 

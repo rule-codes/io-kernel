@@ -3,8 +3,7 @@ import IO_Kernel
 import Kernel
 import Memory
 import Synchronization
-import Thread_Actor
-import Thread_Executor
+import Thread
 
 extension IO where Capabilities == Basic.Capabilities {
 

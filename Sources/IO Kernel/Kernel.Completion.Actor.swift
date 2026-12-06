@@ -1,7 +1,7 @@
 #if !os(Windows)
 
     import Kernel_Completion
-    import Thread_Executor
+    import Thread
     import Synchronization
     import Memory
     import Dictionary

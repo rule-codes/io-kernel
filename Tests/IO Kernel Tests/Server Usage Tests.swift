@@ -4,7 +4,7 @@ import Kernel
 import Memory
 import Synchronization
 import Testing
-import Thread_Actor
+import Thread
 
 private enum Server {}
 

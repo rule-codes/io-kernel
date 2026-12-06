@@ -1,7 +1,7 @@
 import Buffer
 import Memory
 import Synchronization
-import Thread_Actor
+import Thread
 #if !os(Windows)
     import Kernel
     import Testing

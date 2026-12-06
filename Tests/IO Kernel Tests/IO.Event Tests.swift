@@ -2,7 +2,7 @@ import Buffer
 import Kernel
 import Memory
 import Synchronization
-import Thread_Actor
+import Thread
 #if !os(Windows)
     import IO_Kernel
     import Testing
