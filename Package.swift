@@ -28,7 +28,7 @@ let package = Package(
             traits: ["Deque"]
         ),
         .package(
-            url: "https://github.com/rule-codes/linux",
+            url: "https://github.com/rule-codes/linux-kernel",
             branch: "main"
         ),
         .package(
@@ -114,8 +114,8 @@ let package = Package(
                 .product(name: "Memory Test Support", package: "memory"),
                 .product(name: "Span", package: "span"),
                 .product(
-                    name: "Linux",
-                    package: "linux",
+                    name: "Linux Kernel",
+                    package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),
             ]
