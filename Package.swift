@@ -66,14 +66,6 @@ let package = Package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/witness",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/witnesses",
-            branch: "main"
-        ),
         .package(url: "https://github.com/rule-codes/span", branch: "main", traits: ["Byte"]),
     ],
     targets: [
@@ -93,8 +85,6 @@ let package = Package(
                 .product(name: "Dictionary", package: "dictionary"),
                 .product(name: "Hash Table Indexed", package: "hash-table"),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Witness", package: "witness"),
-                .product(name: "Witnesses", package: "witnesses"),
                 .product(name: "Either", package: "either"),
             ]
         ),
@@ -108,6 +98,7 @@ let package = Package(
                 .product(name: "Async Channel", package: "async"),
                 .product(name: "Thread", package: "thread"),
                 .product(name: "Synchronizer", package: "synchronizer"),
+                .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Test Support", package: "memory"),
