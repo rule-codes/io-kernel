@@ -14,12 +14,11 @@ import Thread
             from fd: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
         ) async throws(Kernel.Event.Failure) -> Cardinal {
-            let registrationID: Kernel.Event.ID = try register(fd)
             while true {
                 do throws(Kernel.IO.Read.Error) {
                     return try Kernel.IO.Read.read(fd, into: &output)
                 } catch .blocking(.wouldBlock) {
-                    try await wait(for: registrationID, interest: .read)
+                    try await wait(on: fd, interest: .read)
                 } catch {
                     throw .right(Kernel.Event.Error(error))
                 }
@@ -30,12 +29,11 @@ import Thread
             to fd: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
         ) async throws(Kernel.Event.Failure) -> Cardinal {
-            let registrationID: Kernel.Event.ID = try register(fd)
             while true {
                 do throws(Kernel.IO.Write.Error) {
                     return try Kernel.IO.Write.write(fd, from: bytes)
                 } catch .blocking(.wouldBlock) {
-                    try await wait(for: registrationID, interest: .write)
+                    try await wait(on: fd, interest: .write)
                 } catch {
                     throw .right(Kernel.Event.Error(error))
                 }
@@ -46,12 +44,10 @@ import Thread
             from fd: borrowing Kernel.Descriptor,
             interest: Kernel.Event.Interest
         ) async throws(Kernel.Event.Failure) {
-            let registrationID: Kernel.Event.ID = try register(fd)
-            try await wait(for: registrationID, interest: interest)
+            try await wait(on: fd, interest: interest)
         }
 
         func close(_ fd: consuming Kernel.Descriptor) async {
-            deregister(Kernel.Event.ID.descriptor(fd))
             do throws(Kernel.Close.Error) {
                 try Kernel.Close.close(consume fd)
             } catch {}

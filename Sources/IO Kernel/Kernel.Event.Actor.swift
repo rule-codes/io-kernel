@@ -12,8 +12,6 @@
 
             var state: State = .running
 
-            private var registeredIDs: [Kernel.Event.ID: Kernel.Event.ID] = [:]
-
             var registrations: [Kernel.Event.ID: Registration] = [:]
 
             private var isPollingShutdown = false
@@ -143,7 +141,6 @@
                 registration.senders.closeAll()
             }
             registrations.removeAll()
-            registeredIDs.removeAll()
         }
 
         public func shutdown() {
@@ -161,10 +158,6 @@
         ) throws(Kernel.Event.Failure) -> Kernel.Event.ID {
 
             guard state == .running else { throw .left(.shutdown) }
-            let descriptorID = Kernel.Event.ID.descriptor(fd)
-            if let existingID = registeredIDs[descriptorID] {
-                return existingID
-            }
 
             let duped: Kernel.Descriptor
             do throws(Kernel.Descriptor.Duplicate.Error) {
@@ -188,7 +181,6 @@
             }
 
             registrations[id] = Registration()
-            registeredIDs[descriptorID] = id
             return id
         }
 
@@ -241,13 +233,20 @@
             }
         }
 
-        public func deregister(_ descriptorID: Kernel.Event.ID) {
-            guard let registrationID = registeredIDs.removeValue(forKey: descriptorID) else {
+        public func wait(
+            on fd: borrowing Kernel.Descriptor,
+            interest: Kernel.Event.Interest
+        ) async throws(Kernel.Event.Failure) {
+            let registrationID = try register(fd)
+            defer { deregister(registrationID) }
+            try await wait(for: registrationID, interest: interest)
+        }
+
+        public func deregister(_ registrationID: Kernel.Event.ID) {
+            guard let registration = registrations.removeValue(forKey: registrationID) else {
                 return
             }
-            if let registration = registrations.removeValue(forKey: registrationID) {
-                registration.senders.closeAll()
-            }
+            registration.senders.closeAll()
             do throws(Kernel.Event.Driver.Error) {
                 try polling.source.deregister(id: registrationID)
             } catch {
