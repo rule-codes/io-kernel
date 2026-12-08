@@ -241,7 +241,7 @@
             on fd: borrowing Kernel.Descriptor,
             interest: Kernel.Event.Interest
         ) async throws(Kernel.Event.Failure) {
-            let registrationID = try register(fd)
+            let registrationID = try register(fd, interest: interest)
             defer { deregister(registrationID) }
             try await wait(for: registrationID, interest: interest)
         }

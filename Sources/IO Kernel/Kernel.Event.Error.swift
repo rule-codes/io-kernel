@@ -3,7 +3,7 @@
 
     extension Kernel.Event {
 
-        public enum Error: Swift.Error, Equatable {
+        public enum Error: Swift.Error, Equatable, Hashable {
 
             case platform(Error::Error.Code)
 

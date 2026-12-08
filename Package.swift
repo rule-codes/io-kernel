@@ -32,6 +32,10 @@ let package = Package(
             branch: "main"
         ),
         .package(
+            url: "https://github.com/rule-codes/apple-darwin",
+            branch: "main"
+        ),
+        .package(
             url: "https://github.com/rule-codes/thread",
             branch: "main"
         ),
@@ -86,6 +90,16 @@ let package = Package(
                 .product(name: "Hash Table Indexed", package: "hash-table"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Either", package: "either"),
+                .product(
+                    name: "Linux Kernel",
+                    package: "linux-kernel",
+                    condition: .when(platforms: [.linux])
+                ),
+                .product(
+                    name: "Apple Darwin Kernel Event",
+                    package: "apple-darwin",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS])
+                ),
             ]
         ),
         .testTarget(
