@@ -130,6 +130,9 @@
                 registration.senders.drain(event: event, for: .read)
                 registration.senders.drain(event: event, for: .write)
                 registration.senders.drain(event: event, for: .priority)
+                if !Registration.Senders.changes.isEmpty {
+                    registration.senders.drain(event: event, for: Registration.Senders.changes)
+                }
                 registrations[event.id] = registration
             }
         }
@@ -154,7 +157,8 @@
     extension Kernel.Event.Actor {
 
         public func register(
-            _ fd: borrowing Kernel.Descriptor
+            _ fd: borrowing Kernel.Descriptor,
+            interest: Kernel.Event.Interest = [.read, .write]
         ) throws(Kernel.Event.Failure) -> Kernel.Event.ID {
 
             guard state == .running else { throw .left(.shutdown) }
@@ -174,7 +178,7 @@
             do throws(Kernel.Event.Driver.Error) {
                 id = try polling.source.register(
                     descriptor: consume duped,
-                    interest: [.read, .write]
+                    interest: interest
                 )
             } catch {
                 throw .right(Kernel.Event.Error(error))

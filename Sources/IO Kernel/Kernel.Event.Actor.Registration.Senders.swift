@@ -7,6 +7,19 @@
             var read: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
             var write: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
             var priority: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
+            var changed: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender] = []
+        }
+    }
+
+    extension POSIX.Kernel.Event.Actor.Registration.Senders {
+
+        /// The interests in a node's changes, where the event source is kqueue; empty elsewhere.
+        static var changes: POSIX.Kernel.Event.Interest {
+            #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+                .vnode
+            #else
+                []
+            #endif
         }
     }
 
@@ -20,6 +33,8 @@
                 read.append(sender)
             } else if interest.contains(.write) {
                 write.append(sender)
+            } else if !interest.isDisjoint(with: Self.changes) {
+                changed.append(sender)
             } else {
                 priority.append(sender)
             }
@@ -40,6 +55,10 @@
                 if let index = write.firstIndex(of: sender) {
                     write.remove(at: index).close()
                 }
+            } else if !interest.isDisjoint(with: Self.changes) {
+                if let index = changed.firstIndex(of: sender) {
+                    changed.remove(at: index).close()
+                }
             } else {
                 if let index = priority.firstIndex(of: sender) {
                     priority.remove(at: index).close()
@@ -54,41 +73,32 @@
             event: POSIX.Kernel.Event,
             for interest: POSIX.Kernel.Event.Interest
         ) {
-            guard event.interest.contains(interest) else { return }
+            let matched = event.interest.intersection(interest)
+            guard !matched.isEmpty else { return }
             let directed = POSIX.Kernel.Event(
                 id: event.id,
-                interest: interest,
+                interest: matched,
                 flags: event.flags
             )
+            let senders: [Async.Channel<POSIX.Kernel.Event>.Unbounded.Sender]
             if interest.contains(.read) {
-                let senders = read
+                senders = read
                 read.removeAll()
-                for sender in senders {
-                    do throws(Async.Channel<Kernel.Event>.Error) {
-                        try sender.send(directed)
-                    } catch {
-
-                    }
-                }
             } else if interest.contains(.write) {
-                let senders = write
+                senders = write
                 write.removeAll()
-                for sender in senders {
-                    do throws(Async.Channel<Kernel.Event>.Error) {
-                        try sender.send(directed)
-                    } catch {
-
-                    }
-                }
+            } else if interest == Self.changes {
+                senders = changed
+                changed.removeAll()
             } else {
-                let senders = priority
+                senders = priority
                 priority.removeAll()
-                for sender in senders {
-                    do throws(Async.Channel<Kernel.Event>.Error) {
-                        try sender.send(directed)
-                    } catch {
+            }
+            for sender in senders {
+                do throws(Async.Channel<Kernel.Event>.Error) {
+                    try sender.send(directed)
+                } catch {
 
-                    }
                 }
             }
         }
@@ -100,6 +110,7 @@
             for sender in read { sender.close() }
             for sender in write { sender.close() }
             for sender in priority { sender.close() }
+            for sender in changed { sender.close() }
         }
     }
 
