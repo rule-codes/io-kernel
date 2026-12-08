@@ -41,30 +41,30 @@
 
     extension Kernel.Event.Actor.Performance {
 
-            /// rule-codes/Issues#132: a pipe round of one write and one read costs a hop when each operation is a call to
-            /// the actor (the optimizer merges the two calls of a round into one), and one hop for all rounds when the
-            /// actor lends itself. Counted in a release build, where the counts are ceilings.
-            @Test(.timeLimit(.minutes(1)))
-            func `a pipe round is a hop per operation, and the lent form is one hop`() async throws {
-                let actor = try Kernel.Event.Actor()
-                let pipe = try Kernel.Pipe.pipe()
-                let rounds = 20_000
+        /// rule-codes/Issues#132: a pipe round of one write and one read costs a hop when each operation is a call to
+        /// the actor (the optimizer merges the two calls of a round into one), and one hop for all rounds when the
+        /// actor lends itself. Counted in a release build, where the counts are ceilings.
+        @Test(.timeLimit(.minutes(1)))
+        func `a pipe round is a hop per operation, and the lent form is one hop`() async throws {
+            let actor = try Kernel.Event.Actor()
+            let pipe = try Kernel.Pipe.pipe()
+            let rounds = 20_000
 
-                let before = actor.hops
-                for _ in 0..<rounds {
-                    try await actor.put(pipe.write)
-                    try await actor.take(pipe.read)
-                }
-                let perOperation = actor.hops.subtract.saturating(before)
-
-                let middle = actor.hops
-                try await actor.rounds(rounds, write: pipe.write, read: pipe.read)
-                let lent = actor.hops.subtract.saturating(middle)
-
-                #expect(lent <= 1)
-                #expect(perOperation > 1)
-                #expect(perOperation <= Cardinal(UInt(rounds)))
-                await actor.shutdown()
+            let before = actor.hops
+            for _ in 0..<rounds {
+                try await actor.put(pipe.write)
+                try await actor.take(pipe.read)
             }
+            let perOperation = actor.hops.subtract.saturating(before)
+
+            let middle = actor.hops
+            try await actor.rounds(rounds, write: pipe.write, read: pipe.read)
+            let lent = actor.hops.subtract.saturating(middle)
+
+            #expect(lent <= 1)
+            #expect(perOperation > 1)
+            #expect(perOperation <= Cardinal(UInt(rounds)))
+            await actor.shutdown()
+        }
     }
 #endif
