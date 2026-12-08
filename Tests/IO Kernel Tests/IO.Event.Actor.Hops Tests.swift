@@ -1,4 +1,4 @@
-#if !os(Windows)
+#if !os(Windows) && !DEBUG
     @_spi(Syscall) import Kernel
     import Testing
 
@@ -41,7 +41,6 @@
 
     extension Kernel.Event.Actor.Performance {
 
-        #if !DEBUG
             /// rule-codes/Issues#132: a pipe round of one write and one read costs a hop when each operation is a call to
             /// the actor (the optimizer merges the two calls of a round into one), and one hop for all rounds when the
             /// actor lends itself. Counted in a release build, where the counts are ceilings.
@@ -67,6 +66,5 @@
                 #expect(perOperation <= Cardinal(UInt(rounds)))
                 await actor.shutdown()
             }
-        #endif
     }
 #endif
