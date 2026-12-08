@@ -37,8 +37,8 @@ import Thread
                     }
                 }
             )
-            let runner = unsafe Self.Runner(
-                executor: { unsafe actor.unownedExecutor },
+            let runner = Self.Runner(
+                actor: actor,
                 shutdown: {
 
                 }

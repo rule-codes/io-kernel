@@ -111,8 +111,8 @@ private func makeProbedIO(
 
         }
     )
-    let runner = unsafe IO<Basic.Capabilities>.Runner(
-        executor: { unsafe actor.unownedExecutor },
+    let runner = IO<Basic.Capabilities>.Runner(
+        actor: actor,
         shutdown: {}
     )
     return IO(capabilities: capabilities, runner: runner)

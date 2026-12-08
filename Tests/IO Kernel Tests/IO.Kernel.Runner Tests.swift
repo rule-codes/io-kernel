@@ -22,52 +22,38 @@ extension Counter {
     func increment() { value += 1 }
 }
 
-private final class SimpleExecutor: SerialExecutor, @unchecked Sendable {
-}
-
-extension SimpleExecutor {
-    static let shared = SimpleExecutor()
-    func enqueue(_ job: consuming ExecutorJob) {}
-    func asUnownedSerialExecutor() -> UnownedSerialExecutor {
-        unsafe UnownedSerialExecutor(ordinary: self)
-    }
-}
+private actor Backend {}
 
 extension `Runner Tests`.Unit {
 
     @Test
-    func `Runner stores executor and shutdown closures`() async {
+    func `Runner stores the backend actor and the shutdown closure`() async {
         let counter = Counter()
-
-        let runner = unsafe IO<Int>.Runner(
-            executor: {
-                unsafe UnownedSerialExecutor(ordinary: SimpleExecutor.shared)
-            },
+        let backend = Backend()
+        let runner = IO<Int>.Runner(
+            actor: backend,
             shutdown: {
                 await counter.increment()
             }
         )
 
-        unsafe (_ = runner.executor())
+        #expect(runner.actor === backend)
         await runner.shutdown()
         await #expect(counter.value == 1)
     }
 
     @Test
-    func `runner retains the executor captured by its closure`() {
-        weak var retained: SimpleExecutor?
+    func `runner retains its backend actor`() {
+        weak var retained: Backend?
         var runner: IO<Int>.Runner?
         do {
-            let executor = SimpleExecutor()
-            retained = executor
-            runner = unsafe .init(
-                executor: { unsafe executor.asUnownedSerialExecutor() },
-                shutdown: {}
-            )
+            let backend = Backend()
+            retained = backend
+            runner = .init(actor: backend, shutdown: {})
         }
 
         #expect(retained != nil)
-        unsafe (_ = runner?.executor())
+        #expect(runner != nil)
         runner = nil
         #expect(retained == nil)
     }
@@ -75,8 +61,8 @@ extension `Runner Tests`.Unit {
     @Test
     func `each shutdown call reaches the supplied implementation`() async {
         let counter = Counter()
-        let runner = unsafe IO<Int>.Runner(
-            executor: { unsafe SimpleExecutor.shared.asUnownedSerialExecutor() },
+        let runner = IO<Int>.Runner(
+            actor: Backend(),
             shutdown: { await counter.increment() }
         )
         await runner.shutdown()

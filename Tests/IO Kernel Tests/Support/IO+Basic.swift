@@ -32,10 +32,6 @@ extension IO where Capabilities == Basic.Capabilities {
     ) async throws(Basic.Error) {
         try await capabilities.ready(fd, interest)
     }
-
-    var unownedExecutor: UnownedSerialExecutor {
-        unsafe runner.executor()
-    }
 }
 
 extension IO where Capabilities == Basic.Capabilities {
