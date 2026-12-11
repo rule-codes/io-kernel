@@ -21,7 +21,7 @@ import Thread
         func `a tick before the actor is bound goes on`() {
             let outcome = Thread.Executor.Polling.Outcome(
                 actorHandle: Kernel.Event.Actor.Handle(),
-                poll: .success(Span())
+                poll: { (body: (Span<Kernel.Event>) -> Void) throws(Kernel.Event.Driver.Error) in body(Span()) }
             )
             guard case .continue = outcome else {
                 Issue.record("an unbound handle halted its executor")
@@ -38,7 +38,7 @@ import Thread
             }
             let outcome = Thread.Executor.Polling.Outcome(
                 actorHandle: handle,
-                poll: .success(Span())
+                poll: { (body: (Span<Kernel.Event>) -> Void) throws(Kernel.Event.Driver.Error) in body(Span()) }
             )
             guard case .halt = outcome else {
                 Issue.record("a handle whose actor is gone kept its executor going")

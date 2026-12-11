@@ -58,7 +58,7 @@
 
         init(
             actorHandle: Kernel.Event.Actor.Handle,
-            poll: Result<Span<Kernel.Event>, Kernel.Event.Driver.Error>
+            poll: ((Span<Kernel.Event>) -> Void) throws(Kernel.Event.Driver.Error) -> Void
         ) {
             guard let bound = actorHandle.actor else {
                 self = .continue
@@ -69,17 +69,19 @@
                 return
             }
 
-            switch poll {
-            case .success(let events):
-                // swift-linter:disable:next isolation assumption
-                // REASON: `tick` runs on the polling thread, which is this actor's executor.
-                self = actor.assumeIsolated { isolatedSelf in
-                    guard isolatedSelf.state == .running else { return .halt }
-                    isolatedSelf.dispatch(events)
-                    return .continue
+            do throws(Kernel.Event.Driver.Error) {
+                var outcome: Self = .continue
+                try poll { events in
+                    // swift-linter:disable:next isolation assumption
+                    // REASON: `tick` runs on the polling thread, which is this actor's executor.
+                    outcome = actor.assumeIsolated { isolatedSelf in
+                        guard isolatedSelf.state == .running else { return .halt }
+                        isolatedSelf.dispatch(events)
+                        return .continue
+                    }
                 }
-
-            case .failure(let error):
+                self = outcome
+            } catch {
                 // swift-linter:disable:next isolation assumption
                 // REASON: `tick` runs on the polling thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
