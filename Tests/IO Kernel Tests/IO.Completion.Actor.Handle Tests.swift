@@ -20,9 +20,9 @@ import Thread
 
         @Test
         func `a tick before the actor is bound goes on`() {
-            let outcome = unsafe Thread.Executor.Completion.Outcome(
+            let outcome = Thread.Executor.Completion.Outcome(
                 actorHandle: Kernel.Completion.Actor.Handle(),
-                wait: { () throws(Kernel.Completion.Error) in unsafe UnsafeBufferPointer(start: nil, count: 0) }
+                poll: .success(Span())
             )
             guard case .continue = outcome else {
                 Issue.record("an unbound handle halted its executor")
