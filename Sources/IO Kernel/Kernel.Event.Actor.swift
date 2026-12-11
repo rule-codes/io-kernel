@@ -24,10 +24,10 @@
                     throw .right(Kernel.Event.Error(error))
                 }
                 let handle = Handle()
-                self.polling = unsafe Thread.Executor.Polling(
+                self.polling = Thread.Executor.Polling(
                     source: consume source,
                     maxEventsPerPoll: maxEventsPerPoll.underlying,
-                    tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
+                    tick: { poll in .init(actorHandle: handle, poll: poll) }
                 )
                 handle.bind(self)
             }
@@ -37,10 +37,10 @@
                 maxEventsPerPoll: Kernel.Event.Count = 256
             ) {
                 let handle = Handle()
-                self.polling = unsafe Thread.Executor.Polling(
+                self.polling = Thread.Executor.Polling(
                     source: consume source,
                     maxEventsPerPoll: maxEventsPerPoll.underlying,
-                    tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
+                    tick: { poll in .init(actorHandle: handle, poll: poll) }
                 )
                 handle.bind(self)
             }
@@ -58,7 +58,7 @@
 
         init(
             actorHandle: Kernel.Event.Actor.Handle,
-            wait: () throws(Kernel.Event.Driver.Error) -> UnsafeBufferPointer<Kernel.Event>
+            poll: Result<Span<Kernel.Event>, Kernel.Event.Driver.Error>
         ) {
             guard let bound = actorHandle.actor else {
                 self = .continue
@@ -69,16 +69,17 @@
                 return
             }
 
-            do throws(Kernel.Event.Driver.Error) {
-                let events = unsafe try wait()
+            switch poll {
+            case .success(let events):
                 // swift-linter:disable:next isolation assumption
                 // REASON: `tick` runs on the polling thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
                     guard isolatedSelf.state == .running else { return .halt }
-                    unsafe isolatedSelf.dispatch(events)
+                    isolatedSelf.dispatch(events)
                     return .continue
                 }
-            } catch {
+
+            case .failure(let error):
                 // swift-linter:disable:next isolation assumption
                 // REASON: `tick` runs on the polling thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
@@ -128,8 +129,9 @@
 
     extension Kernel.Event.Actor {
 
-        fileprivate func dispatch(_ events: UnsafeBufferPointer<Kernel.Event>) {
-            for unsafe event in unsafe events {
+        fileprivate func dispatch(_ events: Span<Kernel.Event>) {
+            for index in events.indices {
+                let event = events[index]
                 guard var registration = registrations[event.id] else { continue }
                 registration.senders.drain(event: event, for: .read)
                 registration.senders.drain(event: event, for: .write)

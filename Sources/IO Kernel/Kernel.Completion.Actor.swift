@@ -25,10 +25,10 @@
             ) throws(Kernel.Completion.Error) {
                 let kernel: Kernel.Completion = try Kernel.Completion.platform()
                 let handle = Handle()
-                self.completion = unsafe Thread.Executor.Completion(
+                self.completion = Thread.Executor.Completion(
                     kernel: consume kernel,
                     maxCompletionsPerPoll: maxCompletionsPerPoll.underlying,
-                    tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
+                    tick: { poll in .init(actorHandle: handle, poll: poll) }
                 )
                 handle.bind(self)
             }
@@ -38,10 +38,10 @@
                 maxCompletionsPerPoll: Kernel.Completion.Event.Count = 256
             ) {
                 let handle = Handle()
-                self.completion = unsafe Thread.Executor.Completion(
+                self.completion = Thread.Executor.Completion(
                     kernel: consume kernel,
                     maxCompletionsPerPoll: maxCompletionsPerPoll.underlying,
-                    tick: { wait in unsafe .init(actorHandle: handle, wait: wait) }
+                    tick: { poll in .init(actorHandle: handle, poll: poll) }
                 )
                 handle.bind(self)
             }
@@ -64,7 +64,7 @@
 
         init(
             actorHandle: Kernel.Completion.Actor.Handle,
-            wait: () throws(Kernel.Completion.Error) -> UnsafeBufferPointer<Kernel.Completion.Event>
+            poll: Result<Span<Kernel.Completion.Event>, Kernel.Completion.Error>
         ) {
             guard let bound = actorHandle.actor else {
                 self = .continue
@@ -75,15 +75,16 @@
                 return
             }
 
-            do throws(Kernel.Completion.Error) {
-                let events = unsafe try wait()
+            switch poll {
+            case .success(let events):
                 // swift-linter:disable:next isolation assumption
                 // REASON: `tick` runs on the completion thread, which is this actor's executor.
                 self = actor.assumeIsolated { isolatedSelf in
-                    unsafe isolatedSelf.dispatch(events)
+                    isolatedSelf.dispatch(events)
                     return .continue
                 }
-            } catch {
+
+            case .failure:
 
                 self = .continue
             }
@@ -127,8 +128,9 @@
 
     extension Kernel.Completion.Actor {
 
-        fileprivate func dispatch(_ events: UnsafeBufferPointer<Kernel.Completion.Event>) {
-            for unsafe event in unsafe events {
+        fileprivate func dispatch(_ events: Span<Kernel.Completion.Event>) {
+            for index in events.indices {
+                let event = events[index]
                 if let entry = entries.remove(forKey: event.token) {
                     if entry.flag.isSet && !event.result.isSuccess {
                         entry.cancel()
