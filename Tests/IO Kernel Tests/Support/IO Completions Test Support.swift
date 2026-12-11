@@ -14,7 +14,6 @@ import Thread
 
     extension IO where Capabilities == Basic.Capabilities {
 
-        /// Completions where the kernel has io_uring, readiness events elsewhere.
         static func preferred() throws(Basic.Error) -> IO<Basic.Capabilities> {
             #if os(Linux)
                 if Linux.Kernel.IO.Uring.isSupported {
@@ -75,7 +74,6 @@ import Thread
             set { sync.synchronize { _response = newValue } }
         }
 
-        /// Rejects the next submission with `error`; that submission is not recorded.
         package func reject(with error: Kernel::Kernel.Completion.Error) {
             sync.synchronize { _submitFailure = error }
         }

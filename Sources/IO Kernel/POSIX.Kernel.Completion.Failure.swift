@@ -2,7 +2,7 @@
 
     extension POSIX.Kernel.Completion {
 
-        public enum Failure: Swift.Error, Equatable {
+        @frozen public enum Failure: Swift.Error, Equatable {
 
             case cancelled
 

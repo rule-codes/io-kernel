@@ -8,11 +8,6 @@
 
     extension Kernel.Event.Actor {
 
-        /// Waits until the process `pid` has exited.
-        ///
-        /// The wait holds no thread: the exit arrives as readiness of a process descriptor, a
-        /// pidfd on Linux and a kqueue that holds the process's exit on Darwin. It does not take
-        /// the exit status; wait for the process after this returns, which then does not block.
         public func wait(exit pid: ISO.`9945`.Kernel.Process.ID) async throws(Kernel.Event.Failure) {
             #if os(Linux)
                 let process: Linux.Kernel.Process.Descriptor

@@ -96,7 +96,6 @@
             unsafe completion.asUnownedSerialExecutor()
         }
 
-        /// The hops onto this actor so far: one for each job its executor was given.
         nonisolated public var hops: Cardinal {
             completion.hops.capture()
         }
@@ -307,11 +306,6 @@
 
     extension Kernel.Completion.Actor {
 
-        /// Owns the cancel submission of one `submit(_:descriptor:mapEvent:)` call.
-        ///
-        /// `begin(_:)` starts the cancel at most once, and only while the call has not settled.
-        /// `settle()` ends that window and hands the call the task it must await, so the cancel
-        /// is always awaited by the call that started it.
         fileprivate final class CancelCoordinator: Sendable {
             private let state = Mutex<(settled: Bool, cancel: Task<Kernel.Completion.Error?, Never>?)>((false, nil))
         }

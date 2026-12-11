@@ -6,7 +6,6 @@
 
     extension Kernel.Event.Actor {
 
-        /// Writes one byte to `descriptor`, on the actor.
         func put(_ descriptor: borrowing Kernel.Descriptor) throws(Kernel.IO.Write.Error) {
             let byte = UnsafeMutableRawBufferPointer.allocate(byteCount: 1, alignment: 1)
             defer { unsafe byte.deallocate() }
@@ -14,14 +13,12 @@
             _ = unsafe try Kernel.IO.Write.write(descriptor, from: UnsafeRawBufferPointer(byte))
         }
 
-        /// Reads one byte from `descriptor`, on the actor.
         func take(_ descriptor: borrowing Kernel.Descriptor) throws(Kernel.IO.Read.Error) {
             let byte = UnsafeMutableRawBufferPointer.allocate(byteCount: 1, alignment: 1)
             defer { unsafe byte.deallocate() }
             _ = unsafe try Kernel.IO.Read.read(descriptor, into: byte)
         }
 
-        /// Runs `count` rounds of one write and one read in one hop: the actor lends itself to the loop.
         func rounds(
             _ count: Int,
             write: borrowing Kernel.Descriptor,
@@ -41,9 +38,6 @@
 
     extension Kernel.Event.Actor.Performance {
 
-        /// rule-codes/Issues#132: a pipe round of one write and one read costs a hop when each operation is a call to
-        /// the actor (the optimizer merges the two calls of a round into one), and one hop for all rounds when the
-        /// actor lends itself. Counted in a release build, where the counts are ceilings.
         @Test(.timeLimit(.minutes(1)))
         func `a pipe round is a hop per operation, and the lent form is one hop`() async throws {
             let actor = try Kernel.Event.Actor()

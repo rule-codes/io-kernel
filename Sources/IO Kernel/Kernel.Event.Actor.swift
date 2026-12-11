@@ -106,7 +106,6 @@
             unsafe polling.asUnownedSerialExecutor()
         }
 
-        /// The hops onto this actor so far: one for each job its executor was given.
         nonisolated public var hops: Cardinal {
             polling.hops.capture()
         }

@@ -13,7 +13,6 @@
 
     extension POSIX.Kernel.Event.Actor.Registration.Senders {
 
-        /// The interests in a node's changes, where the event source is kqueue; empty elsewhere.
         static var changes: POSIX.Kernel.Event.Interest {
             #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
                 .vnode

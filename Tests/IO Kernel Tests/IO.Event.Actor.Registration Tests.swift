@@ -34,7 +34,6 @@
             await actor.shutdown()
         }
 
-        /// rule-codes/io-kernel#2: the first pipe closes by itself, and the second pipe gets its numbers.
         @Test(.timeLimit(.minutes(1)))
         func `a descriptor number that is used again waits on the new file`() async throws {
             let actor = try Kernel.Event.Actor()
