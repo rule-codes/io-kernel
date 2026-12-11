@@ -64,7 +64,7 @@
 
         init(
             actorHandle: Kernel.Completion.Actor.Handle,
-            poll: Result<Span<Kernel.Completion.Event>, Kernel.Completion.Error>
+            poll: ((Span<Kernel.Completion.Event>) -> Void) throws(Kernel.Completion.Error) -> Void
         ) {
             guard let bound = actorHandle.actor else {
                 self = .continue
@@ -75,16 +75,16 @@
                 return
             }
 
-            switch poll {
-            case .success(let events):
-                // swift-linter:disable:next isolation assumption
-                // REASON: `tick` runs on the completion thread, which is this actor's executor.
-                self = actor.assumeIsolated { isolatedSelf in
-                    isolatedSelf.dispatch(events)
-                    return .continue
+            do throws(Kernel.Completion.Error) {
+                try poll { events in
+                    // swift-linter:disable:next isolation assumption
+                    // REASON: `tick` runs on the completion thread, which is this actor's executor.
+                    actor.assumeIsolated { isolatedSelf in
+                        isolatedSelf.dispatch(events)
+                    }
                 }
-
-            case .failure:
+                self = .continue
+            } catch {
 
                 self = .continue
             }

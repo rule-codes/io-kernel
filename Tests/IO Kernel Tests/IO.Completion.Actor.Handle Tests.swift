@@ -22,7 +22,7 @@ import Thread
         func `a tick before the actor is bound goes on`() {
             let outcome = Thread.Executor.Completion.Outcome(
                 actorHandle: Kernel.Completion.Actor.Handle(),
-                poll: .success(Span())
+                poll: { (body: (Span<Kernel.Completion.Event>) -> Void) throws(Kernel.Completion.Error) in body(Span()) }
             )
             guard case .continue = outcome else {
                 Issue.record("an unbound handle halted its executor")
